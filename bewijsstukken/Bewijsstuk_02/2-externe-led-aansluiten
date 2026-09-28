@@ -1,0 +1,50 @@
+# Bewijsstuk 2 — Externe LED aansluiten
+
+## Doel
+Ik heb een externe LED op een breadboard aangesloten op mijn Raspberry Pi Pico en de LED met MicroPython laten knipperen.
+
+## Gebruikte onderdelen
+- Raspberry Pi Pico
+- Breadboard
+- Rode LED
+- Weerstand
+- Jumperkabels
+- USB-kabel
+- Mac met Thonny
+
+## Aansluiting
+
+```text
+GP15 → weerstand → lange poot LED → korte poot LED → GND
+```
+
+- GP15 is ingesteld als uitgang (output).
+- De weerstand beperkt de stroom en beschermt de LED.
+- De lange poot van de LED is de pluskant.
+- De korte poot van de LED is verbonden met GND.
+
+![Externe LED aangesloten op de Raspberry Pi Pico](foto-led-opstelling.jpg)
+
+*Figuur 1. De externe rode LED is via een weerstand aangesloten op GP15 van de Raspberry Pi Pico.*
+
+## Code
+
+```python
+from picozero import LED
+
+led = LED(15)
+led.blink()
+```
+
+## Resultaat
+De externe LED op GP15 knipperde. Hiermee heb ik geleerd om een GPIO-pin als uitgang te gebruiken en een LED veilig met een weerstand aan te sluiten.
+
+## Testresultaat
+
+| Test | Verwacht resultaat | Resultaat |
+|---|---|---|
+| Pico verbinden met Thonny | De Pico wordt herkend | Geslaagd |
+| Code uitvoeren | Het programma start op de Pico | Geslaagd |
+| LED op GP15 | De LED knippert | Geslaagd |
+
+

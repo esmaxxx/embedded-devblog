@@ -1,0 +1,86 @@
+# Bewijsstuk 3 — Drukknop bestuurt externe LED
+
+## Doel
+Ik heb een drukknop aangesloten op GP14 en gebruikt om een externe LED op GP15 aan en uit te zetten.
+
+## Gebruikte onderdelen
+- Raspberry Pi Pico
+- Breadboard
+- Rode LED
+- Weerstand
+- Drukknop
+- Jumperkabels
+- USB-kabel
+- Mac met Thonny
+
+## Aansluiting
+
+- De LED is aangesloten op GP15 via een weerstand.
+- De knop is aangesloten tussen GP14 en GND.
+- Ik gebruik de interne pull-upweerstand van de Pico.
+
+```text
+GP14 ↔ knop ↔ GND
+```
+
+Daardoor geldt:
+
+- knop los: waarde `1`;
+- knop ingedrukt: waarde `0`.
+
+![Knop en LED aangesloten op de Raspberry Pi Pico](./foto-knop-led.jpg)
+
+*Figuur 1. De drukknop en externe LED zijn aangesloten op de Raspberry Pi Pico.*
+
+## Knop eerst testen
+Ik heb de knop eerst zonder LED getest. Zo controleerde ik of de knop en de bedrading goed werkten.
+
+```python
+from machine import Pin
+from time import sleep_ms
+
+knop = Pin(14, Pin.IN, Pin.PULL_UP)
+vorige = None
+
+while True:
+    waarde = knop.value()
+
+    if waarde != vorige:
+        print("Knop ingedrukt" if waarde == 0 else "Knop los")
+        vorige = waarde
+
+    sleep_ms(50)
+```
+
+**Resultaat:** In de Thonny Shell verscheen `Knop los` of `Knop ingedrukt` wanneer ik de knop gebruikte.
+
+## Knop bestuurt LED
+
+```python
+from machine import Pin
+from time import sleep_ms
+
+led = Pin(15, Pin.OUT)
+knop = Pin(14, Pin.IN, Pin.PULL_UP)
+vorige = None
+
+while True:
+    waarde = knop.value()
+
+    if waarde != vorige:
+        led.value(1 if waarde == 0 else 0)
+        vorige = waarde
+
+    sleep_ms(50)
+```
+
+## Testresultaat
+
+| Test | Verwacht resultaat | Resultaat |
+|---|---|---|
+| Knop los | LED is uit | Geslaagd |
+| Knop ingedrukt | LED gaat aan | Geslaagd |
+| Knop weer los | LED gaat uit | Geslaagd |
+
+## Wat ik heb geleerd
+Ik heb geleerd dat een knop een invoer (input) is en een LED een uitvoer (output). Met de interne pull-up is de waarde `1` wanneer de knop los is en `0` wanneer de knop met GND wordt verbonden.
