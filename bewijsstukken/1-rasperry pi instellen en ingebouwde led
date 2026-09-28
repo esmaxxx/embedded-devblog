@@ -1,0 +1,43 @@
+# Bewijsstuk 1 — Raspberry Pi Pico instellen en ingebouwde LED
+
+## Doel
+Ik heb mijn Raspberry Pi Pico voorbereid voor MicroPython en gecontroleerd of mijn Mac, Thonny en de Pico goed met elkaar verbonden waren.
+
+## Gebruikte onderdelen
+- Raspberry Pi Pico
+- USB-kabel
+- Mac
+- Thonny
+
+## Uitvoering
+Ik heb Thonny geïnstalleerd en de Pico via USB met mijn Mac verbonden.
+
+Daarna heb ik:
+
+1. de BOOTSEL-knop ingedrukt gehouden tijdens het aansluiten;
+2. MicroPython op de Pico geïnstalleerd;
+3. in Thonny de interpreter ingesteld op `MicroPython (Raspberry Pi Pico)`;
+4. gecontroleerd of Thonny de Pico herkende;
+5. de ingebouwde LED van de Pico getest.
+
+## Code
+
+```python
+from picozero import pico_led
+
+pico_led.on()
+```
+
+## Resultaat
+De ingebouwde LED van de Pico ging aan. Hierdoor wist ik dat MicroPython op de Pico stond en dat de verbinding met Thonny werkte.
+
+## Testresultaat
+
+| Test | Verwacht resultaat | Resultaat |
+|---|---|---|
+| Pico verbinden met Thonny | Thonny herkent de Pico | Geslaagd |
+| Code uitvoeren | Programma start op de Pico | Geslaagd |
+| Ingebouwde LED aanzetten | De LED op de Pico brandt | Geslaagd |
+
+## Koppeling aan leeruitkomst
+Dit bewijs laat zien dat ik een microcontroller kan aansluiten, MicroPython kan installeren en een eerste programma op de Pico kan uitvoeren.
