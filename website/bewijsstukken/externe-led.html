@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk 02 | Externe LED aansluiten</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">← Terug naar bewijsstukken</a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/bewijsstuk-02</p>
+
+        <h1>Externe LED <span>aansluiten</span></h1>
+
+        <p class="intro">
+            Bewijsstuk 02 — ik heb een externe LED op een breadboard aangesloten
+            en deze met MicroPython via GPIO 15 laten knipperen.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+            <p>
+                Ik heb een externe LED op een breadboard aangesloten op mijn
+                Raspberry Pi Pico en de LED met MicroPython laten knipperen.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+
+            <ul class="content-list">
+                <li>Raspberry Pi Pico</li>
+                <li>Breadboard</li>
+                <li>Rode LED</li>
+                <li>Weerstand</li>
+                <li>Jumperkabels</li>
+                <li>USB-kabel</li>
+                <li>Mac met Thonny</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Aansluiting</h2>
+
+            <pre><code>GP15 → weerstand → lange poot LED → korte poot LED → GND</code></pre>
+
+            <ul class="content-list">
+                <li>GP15 is ingesteld als uitgang (output).</li>
+                <li>De weerstand beperkt de stroom en beschermt de LED.</li>
+                <li>De lange poot van de LED is de pluskant.</li>
+                <li>De korte poot van de LED is verbonden met GND.</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Foto van de opstelling</h2>
+
+            <img class="evidence-image" src="../assets/images/foto-led-opstelling.jpg"
+                alt="Externe rode LED via een weerstand aangesloten op GP15 van de Raspberry Pi Pico">
+
+            <p class="image-caption">
+                Figuur 1. De externe rode LED is via een weerstand aangesloten op
+                GP15 van de Raspberry Pi Pico.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Code</h2>
+
+            <pre><code>from picozero import LED
+
+led = LED(15)
+led.blink()</code></pre>
+
+            <p>
+                Met <code>LED(15)</code> koppel ik de LED aan GPIO 15. Met
+                <code>blink()</code> laat ik de LED knipperen.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Resultaat en test</h2>
+
+            <p>
+                De externe LED op GP15 knipperde. Hiermee heb ik geleerd om een
+                GPIO-pin als uitgang te gebruiken en een LED veilig met een weerstand
+                aan te sluiten.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Verwacht resultaat</th>
+                            <th>Resultaat</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Pico verbinden met Thonny</td>
+                            <td>De Pico wordt herkend</td>
+                            <td>Geslaagd</td>
+                        </tr>
+
+                        <tr>
+                            <td>Code uitvoeren</td>
+                            <td>Het programma start op de Pico</td>
+                            <td>Geslaagd</td>
+                        </tr>
+
+                        <tr>
+                            <td>LED op GP15</td>
+                            <td>De LED knippert</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat heb ik geleerd?</h3>
+            <p>
+                Ik heb geleerd hoe ik een GPIO-pin als uitgang gebruik. Ook heb ik
+                geleerd waarom een weerstand nodig is: deze beperkt de stroom en
+                beschermt de LED.
+            </p>
+
+            <h3>Waar liep ik tegenaan?</h3>
+            <p>
+                Bij dit bewijsstuk heb ik geen apart technisch probleem vastgelegd.
+                Bij het aansluiten moest ik wel zorgvuldig controleren of de LED,
+                weerstand, GP15 en GND in de juiste volgorde verbonden waren.
+            </p>
+
+            <h3>Hoe heb ik dit gecontroleerd?</h3>
+            <p>
+                Ik heb de schakeling stap voor stap gecontroleerd en daarna met de
+                MicroPython-code getest of de LED op GP15 knipperde.
+            </p>
+
+            <h3>Volgende stap</h3>
+            <p>
+                Ik ga een drukknop als invoer aansluiten op GP14 om de externe LED
+                op GP15 te besturen.
+            </p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>

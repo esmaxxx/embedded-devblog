@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk 03 | Knop bestuurt LED</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">← Terug naar bewijsstukken</a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/bewijsstuk-03</p>
+
+        <h1>Knop bestuurt <span>LED</span></h1>
+
+        <p class="intro">
+            Bewijsstuk 03 — ik heb een drukknop op GPIO 14 gebruikt om een externe
+            LED op GPIO 15 aan en uit te zetten.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+            <p>
+                Ik heb een drukknop aangesloten op GP14 en gebruikt om een externe
+                LED op GP15 aan en uit te zetten.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+            <ul class="content-list">
+                <li>Raspberry Pi Pico</li>
+                <li>Breadboard</li>
+                <li>Rode LED</li>
+                <li>Weerstand</li>
+                <li>Drukknop</li>
+                <li>Jumperkabels</li>
+                <li>USB-kabel</li>
+                <li>Mac met Thonny</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Aansluiting</h2>
+            <ul class="content-list">
+                <li>De LED is aangesloten op GP15 via een weerstand.</li>
+                <li>De knop is aangesloten tussen GP14 en GND.</li>
+                <li>Ik gebruik de interne pull-upweerstand van de Pico.</li>
+            </ul>
+
+            <pre><code>GP14 ↔ knop ↔ GND</code></pre>
+
+            <p>Daardoor geldt:</p>
+            <ul class="content-list">
+                <li>Knop los: waarde <code>1</code>.</li>
+                <li>Knop ingedrukt: waarde <code>0</code>.</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Foto van de opstelling</h2>
+            <img class="evidence-image" src="../assets/images/foto-knop-led.jpg"
+                alt="Drukknop en externe LED aangesloten op de Raspberry Pi Pico">
+            <p class="image-caption">
+                Figuur 1. De drukknop en externe LED zijn aangesloten op de Raspberry Pi Pico.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Knop eerst testen</h2>
+            <p>
+                Ik heb de knop eerst zonder LED getest. Zo controleerde ik of de knop
+                en de bedrading goed werkten.
+            </p>
+
+            <pre><code>from machine import Pin
+from time import sleep_ms
+
+knop = Pin(14, Pin.IN, Pin.PULL_UP)
+vorige = None
+
+while True:
+    waarde = knop.value()
+
+    if waarde != vorige:
+        print("Knop ingedrukt" if waarde == 0 else "Knop los")
+        vorige = waarde
+
+    sleep_ms(50)</code></pre>
+
+            <p>
+                Resultaat: in de Thonny Shell verscheen <code>Knop los</code> of
+                <code>Knop ingedrukt</code> wanneer ik de knop gebruikte.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Knop bestuurt LED</h2>
+
+            <pre><code>from machine import Pin
+from time import sleep_ms
+
+led = Pin(15, Pin.OUT)
+knop = Pin(14, Pin.IN, Pin.PULL_UP)
+vorige = None
+
+while True:
+    waarde = knop.value()
+
+    if waarde != vorige:
+        led.value(1 if waarde == 0 else 0)
+        vorige = waarde
+
+    sleep_ms(50)</code></pre>
+
+            <p>
+                De code leest de waarde van de knop. Als de knop ingedrukt is,
+                heeft deze waarde <code>0</code> en gaat de LED aan. Als de knop los
+                is, heeft deze waarde <code>1</code> en gaat de LED uit.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Testresultaten</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Verwacht resultaat</th>
+                            <th>Resultaat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Knop los</td>
+                            <td>LED is uit</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td>Knop ingedrukt</td>
+                            <td>LED gaat aan</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td>Knop weer los</td>
+                            <td>LED gaat uit</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat heb ik geleerd?</h3>
+            <p>
+                Ik heb geleerd dat een knop een invoer (input) is en een LED een
+                uitvoer (output). Met de interne pull-up is de waarde <code>1</code>
+                wanneer de knop los is en <code>0</code> wanneer de knop met GND
+                wordt verbonden.
+            </p>
+
+            <h3>Hoe heb ik getest?</h3>
+            <p>
+                Ik heb eerst alleen de knop getest via berichten in de Thonny Shell.
+                Daarna heb ik de LED toegevoegd en gecontroleerd of deze aan ging bij
+                indrukken en uit ging bij loslaten.
+            </p>
+
+            <h3>Volgende stap</h3>
+            <p>
+                Ik ga invoer en uitvoer combineren in een bewegingsalarm met een
+                PIR-sensor, een LED en een buzzer.
+            </p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>

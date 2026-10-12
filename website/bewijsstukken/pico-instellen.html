@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk 1 | Raspberry Pi Pico instellen</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">← Terug naar bewijsstukken</a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/bewijsstuk-01</p>
+
+        <h1>
+            Raspberry Pi Pico instellen
+            <span>en ingebouwde LED</span>
+        </h1>
+
+        <p class="intro">
+            Bewijsstuk 01 — mijn eerste stap binnen embedded systems met de
+            Raspberry Pi Pico en MicroPython.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+            <p>
+                Ik heb mijn Raspberry Pi Pico voorbereid voor MicroPython en
+                gecontroleerd of mijn Mac, Thonny en de Pico goed met elkaar
+                verbonden waren.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+
+            <ul class="content-list">
+                <li>Raspberry Pi Pico</li>
+                <li>USB-kabel</li>
+                <li>Mac</li>
+                <li>Thonny</li>
+                <li>MicroPython</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Uitvoering</h2>
+
+            <ol class="content-list">
+                <li>Ik heb Thonny geïnstalleerd op mijn Mac.</li>
+                <li>Ik heb de Pico via USB met mijn Mac verbonden.</li>
+                <li>Ik heb tijdens het aansluiten de BOOTSEL-knop ingedrukt gehouden.</li>
+                <li>Ik heb MicroPython op de Pico geïnstalleerd.</li>
+                <li>Ik heb in Thonny de interpreter ingesteld op MicroPython voor Raspberry Pi Pico.</li>
+                <li>Ik heb gecontroleerd of Thonny de Pico herkende.</li>
+                <li>Ik heb de ingebouwde LED getest.</li>
+            </ol>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Code</h2>
+
+            <pre><code>from picozero import pico_led
+
+pico_led.on()</code></pre>
+
+            <p>
+                Met deze code stuur ik de ingebouwde LED van de Raspberry Pi Pico aan.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Resultaat en test</h2>
+
+            <p>
+                De ingebouwde LED ging aan. Daardoor wist ik dat MicroPython op de
+                Pico stond en dat de verbinding met Thonny werkte.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Verwacht resultaat</th>
+                            <th>Resultaat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Pico verbinden met Thonny</td>
+                            <td>Thonny herkent de Pico</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td>Code uitvoeren</td>
+                            <td>Ingebouwde LED gaat aan</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat heb ik geleerd?</h3>
+            <p>
+                Ik heb geleerd dat de Pico MicroPython-firmware nodig heeft voordat
+                ik MicroPython-code vanuit Thonny kan uitvoeren. Ook weet ik nu hoe
+                ik de juiste interpreter in Thonny selecteer.
+            </p>
+
+            <h3>Waar liep ik tegenaan?</h3>
+            <p>
+                Voeg hier jouw eigen ervaring toe. Bijvoorbeeld wanneer Thonny de
+                Pico eerst niet herkende, of wanneer de juiste interpreter nog niet
+                geselecteerd was.
+            </p>
+
+            <h3>Hoe heb ik dit opgelost?</h3>
+            <p>
+                Voeg hier toe welke stappen jij hebt genomen om het probleem op te
+                lossen.
+            </p>
+
+            <h3>Volgende stap</h3>
+            <p>
+                Na de ingebouwde LED ga ik een externe LED aansluiten en aansturen
+                via GPIO 15.
+            </p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>
