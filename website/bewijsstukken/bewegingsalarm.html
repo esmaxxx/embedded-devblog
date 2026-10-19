@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk 04 | Bewegingsalarm met PIR-sensor</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">← Terug naar bewijsstukken</a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/bewijsstuk-04</p>
+
+        <h1>Bewegingsalarm met <span>PIR-sensor</span></h1>
+
+        <p class="intro">
+            Bewijsstuk 04 — ik heb een bewegingsalarm gebouwd met een HC-SR501
+            PIR-sensor, een rode LED en een buzzer. Bij beweging gaan de LED en de
+            buzzer aan.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+            <p>
+                Ik wilde invoer en uitvoer combineren in één Raspberry Pi Pico-project.
+                De PIR-sensor detecteert beweging. De Pico reageert daarop door een
+                LED aan te zetten en een alarmtoon via de buzzer af te spelen.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Werking</h2>
+            <pre><code>Beweging gedetecteerd
+→ LED gaat aan
+→ buzzer maakt geluid
+
+Geen beweging
+→ LED gaat uit
+→ buzzer stopt</code></pre>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+            <ul class="content-list">
+                <li>Raspberry Pi Pico</li>
+                <li>HC-SR501 PIR-bewegingssensor</li>
+                <li>Rode LED</li>
+                <li>Weerstand</li>
+                <li>Buzzer</li>
+                <li>Breadboard</li>
+                <li>Jumperkabels</li>
+                <li>USB-kabel</li>
+                <li>Mac met Thonny en MicroPython</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Definitieve aansluitingen</h2>
+            <p>
+                Ik heb de labels op de PIR-sensor en de fysieke pinnummers van de Pico
+                gecontroleerd. Dit was belangrijk, omdat ik tijdens het bouwen enkele
+                aansluitingen eerst verkeerd had omgezet.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Onderdeel</th>
+                            <th>Aansluiting</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PIR VCC</td>
+                            <td>VBUS</td>
+                        </tr>
+                        <tr>
+                            <td>PIR OUT</td>
+                            <td>GP28</td>
+                        </tr>
+                        <tr>
+                            <td>PIR GND</td>
+                            <td>GND</td>
+                        </tr>
+                        <tr>
+                            <td>LED</td>
+                            <td>GP15 → weerstand → LED → GND</td>
+                        </tr>
+                        <tr>
+                            <td>Buzzer rood</td>
+                            <td>GP16 — fysieke pin 21</td>
+                        </tr>
+                        <tr>
+                            <td>Buzzer zwart</td>
+                            <td>GND — fysieke pin 23</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                De buzzer werkte uiteindelijk op GP16. GP14 gaf bij mijn opstelling
+                geen betrouwbaar geluid.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Foto's van de opstelling</h2>
+
+            <img class="evidence-image" src="../assets/images/volledige-installatie.jpg"
+                alt="Volledige opstelling van het Pico-bewegingsalarm met PIR-sensor, LED en buzzer">
+            <p class="image-caption">
+                Figuur 1. De volledige installatie met Raspberry Pi Pico, PIR-sensor, LED en buzzer.
+            </p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/werkend-alarm.jpg"
+                alt="Werkend Pico-bewegingsalarm waarbij de rode LED brandt na bewegingsdetectie">
+            <p class="image-caption">
+                Figuur 2. Het alarm tijdens een test: de PIR-sensor detecteerde beweging en de rode LED brandde. De
+                buzzer gaf op dat moment ook een alarmtoon.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Definitieve code</h2>
+            <p>
+                Ik heb deze code als <code>main.py</code> op de Raspberry Pi Pico
+                opgeslagen, zodat het alarm automatisch start wanneer de Pico voeding krijgt.
+            </p>
+
+            <pre><code>from machine import Pin, PWM
+from time import sleep
+
+pir = Pin(28, Pin.IN)
+led = Pin(15, Pin.OUT)
+
+buzzer = PWM(Pin(16))
+buzzer.duty_u16(0)  # start stil
+
+while True:
+    beweging = pir.value()
+
+    if beweging:
+        led.on()
+
+        buzzer.freq(1000)
+        buzzer.duty_u16(30000)
+
+    else:
+        led.off()
+        buzzer.duty_u16(0)
+
+    sleep(0.05)</code></pre>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Testaanpak en resultaten</h2>
+            <p>
+                Ik heb niet alle onderdelen tegelijk aangesloten. Ik heb het project
+                stap voor stap opgebouwd en elke uitbreiding eerst getest.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Verwacht resultaat</th>
+                            <th>Resultaat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PIR-sensor na opstarten</td>
+                            <td>Na ongeveer 30 seconden stabiliseert de sensor</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td>Geen beweging</td>
+                            <td>LED uit en buzzer stil</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td>Hand voor PIR-sensor</td>
+                            <td>LED aan en buzzer geeft alarmtoon</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td>Beweging stopt</td>
+                            <td>LED uit en buzzer stopt</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat heb ik geleerd?</h3>
+            <p>
+                In dit project heb ik geleerd om verschillende soorten GPIO-pinnen in
+                één systeem te gebruiken. De PIR-sensor is een invoer: hij geeft aan
+                de Pico door of er beweging is. De LED en de buzzer zijn uitvoer: zij
+                reageren op die invoer. Ik heb ook geleerd om PWM (Pulse Width
+                Modulation) te gebruiken voor de buzzer. Daarmee kan de Pico een toon
+                maken door een frequentie en een sterkte in te stellen.
+            </p>
+
+            <p>
+                Daarnaast begrijp ik beter hoe een breadboard elektrisch verbonden is.
+                De vijf gaatjes aan één kant van de middenspleet vormen een horizontaal
+                verbonden rij. De twee kanten van de middenspleet zijn niet met elkaar
+                verbonden. Daardoor is het niet genoeg dat een draad dichtbij een pin
+                zit: de draad moet in dezelfde elektrisch verbonden rij zitten als de
+                juiste Pico-pin.
+            </p>
+
+            <h3>Waar liep ik tegenaan en hoe loste ik dit op?</h3>
+            <p>
+                De PIR-sensor gaf in het begin alleen nullen terug. Ik ontdekte dat de
+                HC-SR501 na het aansluiten ongeveer 30 tot 60 seconden nodig heeft om
+                te kalibreren. Ik moest dus eerst wachten voordat ik de test betrouwbaar
+                kon uitvoeren. Ook waren de draadkleuren verwarrend. Daarom heb ik niet
+                alleen naar kleuren gekeken, maar vooral naar de labels VCC, OUT en GND
+                op de sensor en naar de pinnummers van de Pico.
+            </p>
+
+            <p>
+                De LED werkte eerst niet, omdat deze verkeerd om in het breadboard zat.
+                Ik heb dit opgelost door de lange poot aan de kant van GP15 en de korte
+                poot aan de kant van GND te plaatsen. De weerstand blijft nodig om de
+                stroom door de LED te beperken.
+            </p>
+
+            <p>
+                De buzzer was het lastigste onderdeel. Eerst probeerde ik GP14, maar de
+                buzzer gaf daarmee geen betrouwbaar geluid. Ik heb de buzzer daarom
+                apart getest en uiteindelijk de aansluiting naar GP16 verplaatst. Met
+                <code>PWM(Pin(16))</code>, een frequentie van 1000 Hz en
+                <code>duty_u16(30000)</code> werkte de alarmtoon wel. Dit leerde mij
+                dat het nuttig is om een storing niet in de volledige schakeling te
+                zoeken, maar een onderdeel eerst los te testen.
+            </p>
+
+            <h3>Wat zou ik de volgende keer anders doen?</h3>
+            <p>
+                De volgende keer maak ik vooraf een kleine aansluittekening met de
+                componentlabels, GPIO-nummers en fysieke pinnummers. Ook test ik ieder
+                onderdeel direct na het aansluiten met een klein afzonderlijk programma.
+                Daarmee kan ik fouten in bedrading, polariteit en code sneller scheiden.
+                Bij de PIR-sensor plan ik bovendien bewust een kalibratiemoment in vóór
+                ik met testen begin.
+            </p>
+
+            <h3>Volgende stap</h3>
+            <p>
+                Ik wil het bewegingsalarm verder uitbreiden, bijvoorbeeld met een knop
+                om het alarm in en uit te schakelen of met een status-LED die laat zien
+                wanneer de PIR-sensor is gekalibreerd.
+            </p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>

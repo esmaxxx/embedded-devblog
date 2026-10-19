@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embedded Devlog | Updates</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a class="active" href="updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content">
+        <p class="terminal-path">&gt;_ ~/updates</p>
+
+        <h1>Mijn <span>updates</span></h1>
+
+        <p class="intro">
+            Hier houd ik kort bij waar ik aan werk, welke problemen ik oplos en
+            wat mijn volgende stap is binnen embedded systems.
+        </p>
+
+        <section class="project-grid" aria-label="Overzicht van updates">
+
+            <article class="project-card">
+                <p class="card-number">13 OKTOBER 2026</p>
+                <h2>Bewegingsalarm afgerond</h2>
+                <p>
+                    Ik heb mijn Raspberry Pi Pico-bewegingsalarm afgerond. De
+                    HC-SR501 PIR-sensor detecteert beweging via GP28. Bij
+                    beweging brandt de rode LED op GP15 en geeft de buzzer op
+                    GP16 een alarmtoon.
+                </p>
+                <p>
+                    De buzzer werkte eerst niet betrouwbaar op GP14. Door de
+                    buzzer apart te testen en de code en bedrading te
+                    controleren, heb ik de aansluiting aangepast naar GP16.
+                    Daarna werkte het alarm zoals verwacht.
+                </p>
+
+                <div class="tags">
+                    <span>pir-sensor</span>
+                    <span>buzzer</span>
+                    <span>pwm</span>
+                    <span>debugging</span>
+                </div>
+
+                <p class="status done">● afgerond</p>
+
+                <a class="button secondary" href="bewijsstukken/bewegingsalarm.html">
+                    Bekijk bewijsstuk 04 →
+                </a>
+            </article>
+
+            <article class="project-card">
+                <p class="card-number">12 OKTOBER 2026</p>
+                <h2>Gestart met een bewegingsalarm</h2>
+                <p>
+                    Ik ben begonnen met het bouwen van een bewegingsalarm met
+                    een Raspberry Pi Pico, een PIR-sensor, een LED en een
+                    buzzer. Ik heb de onderdelen stap voor stap aangesloten en
+                    niet alles tegelijk gebouwd.
+                </p>
+                <p>
+                    Eerst heb ik de PIR-sensor getest. Na het opstarten moest ik
+                    ongeveer een halve minuut wachten, omdat de sensor eerst
+                    kalibreert. Daarna heb ik de LED aangesloten en getest: bij
+                    beweging voor de sensor ging de LED aan en zonder beweging
+                    ging deze weer uit.
+                </p>
+
+                <div class="tags">
+                    <span>raspberry-pi-pico</span>
+                    <span>gpio</span>
+                    <span>led</span>
+                    <span>testen</span>
+                </div>
+
+                <p class="status done">● voortgang vastgelegd</p>
+            </article>
+
+            <article class="project-card">
+                <p class="card-number">VOLGENDE STAP</p>
+                <h2>Leren voor de kennistoets</h2>
+                <p>
+                    Na het afronden en documenteren van het bewegingsalarm ga ik
+                    verder met leren voor de kennistoets. Daarbij herhaal ik
+                    onder andere GPIO, spanning, stroom, weerstand,
+                    serie- en parallelschakelingen en logische niveaus.
+                </p>
+
+                <div class="tags">
+                    <span>kennistoets</span>
+                    <span>elektronica</span>
+                    <span>theorie</span>
+                </div>
+
+                <p class="status">○ gepland</p>
+            </article>
+
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>
