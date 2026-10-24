@@ -1,0 +1,142 @@
+!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embedded Devlog | Kosky-router</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence">
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/kosky-router</p>
+        <h1>Kosky-router <span>onderzoeken</span></h1>
+        <p class="date">22 oktober — Hardware 103-workshop</p>
+
+        <p class="intro">
+            Samen met een klasgenoot heb ik een Kosky KS-4GC300 4G-router
+            onderzocht via het netwerk en door de hardware te bekijken.
+        </p>
+
+        <div class="tags">
+            <span>netwerken</span>
+            <span>security</span>
+            <span>hardware</span>
+        </div>
+
+        <section class="section">
+            <h2>Doel</h2>
+            <p>
+                Onderzoeken of we toegang konden krijgen tot een router
+                zonder simkaart en zonder wifi-toegang, en leren hoe de
+                netwerkverbinding en hardware werken.
+            </p>
+        </section>
+
+        <section class="section">
+            <h2>Wat we hebben gedaan</h2>
+            <ul>
+                <li>De router met een LAN-kabel aangesloten op een laptop.</li>
+                <li>Een vast IP-adres ingesteld: <code>192.168.32.100</code>, omdat de laptop geen DHCP-adres kreeg.
+                </li>
+                <li>Routeradres <code>192.168.32.1</code> getest met ping: 0% pakketverlies.</li>
+                <li>Poort 80 en 8080 getest. De verbindingen liepen tegen time-outs aan en de webinterface bleef
+                    onbereikbaar.</li>
+                <li>Nmap gebruikt. Een scan meldde de host als down, ondanks de werkende ping. Een volledige poortscan
+                    was na negen minuten pas 8% voltooid.</li>
+                <li>Het MAC-adres niet teruggevonden in de bekeken ARP-tabel. Dit moet opnieuw worden gecontroleerd.
+                </li>
+                <li>De stroom losgekoppeld, de behuizing geopend en de printplaat onderzocht.</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>Hardware die we herkenden</h2>
+            <figure>
+                <img src="../images/kosky-router-binnenkant.jpg"
+                    alt="Binnenkant van de Kosky-router met printplaat, ethernetpoorten, simkaarthouder, metalen module, koelblok en antennekabels"
+                    loading="lazy">
+                <figcaption>De printplaat met de aanduiding CPE300K V05.</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Printplaat (PCB):</strong> verbindt de elektronische onderdelen met elkaar.</li>
+                <li><strong>Simkaarthouder:</strong> hierin plaats je de simkaart voor de mobiele verbinding.</li>
+                <li><strong>Ethernetpoorten:</strong> aansluitingen voor netwerkkabels.</li>
+                <li><strong>Voedingsaansluiting:</strong> aansluiting voor de netadapter.</li>
+                <li><strong>Koelblok:</strong> voert warmte af van een chip.</li>
+                <li><strong>Antennekabels:</strong> verbinden de printplaat met de antennes.</li>
+                <li><strong>Vermoedelijke Quectel-module:</strong> lijkt voor mobiele communicatie te zorgen; het exacte
+                    type moet nog worden bevestigd.</li>
+                <li><strong>Kleine aansluiting:</strong> lijkt op micro-USB, maar de functie is nog onbekend.</li>
+            </ul>
+
+        </section>
+
+        <section class="section">
+            <h2>Resultaat en wat ik heb geleerd</h2>
+            <p>
+                De router reageerde op ping, maar de webinterface was niet
+                bereikbaar. De oorzaak is nog niet vastgesteld. Geen
+                DHCP-adres ontvangen bewijst niet dat DHCP defect is; een
+                time-out bewijst ook niet dat een poort gesloten is.
+            </p>
+            <p>
+                Ik heb geoefend met vaste IP-adressen, ping, poortscans en
+                hardwareherkenning. Ik heb geleerd om waarnemingen en
+                vermoedens van elkaar te scheiden.
+            </p>
+        </section>
+
+        <section class="section">
+            <h2>Vervolg en veiligheid</h2>
+            <p>
+                We willen de netwerkinstellingen en het beheeradres controleren
+                en de onbekende aansluiting identificeren. Bij hardwareonderzoek
+                koppelen we de stroom los en trekken we niet aan antennekabels.
+                We sluiten onbekende aansluitingen niet zomaar aan.
+            </p>
+            <p class="status">○ eerste onderzoek uitgevoerd — vervolg nodig</p>
+        </section>
+
+        <section class="section sources">
+            <h2>Bronnen</h2>
+            <ul>
+                <li><a href="https://www.koskyglobal.com/product/KS-4GC300.html" target="_blank"
+                        rel="noopener noreferrer">Kosky — KS-4GC300-productpagina</a></li>
+                <li><a href="https://www.koskyglobal.com/UserFiles/KS-4GC300/KS-4GC300%20Datasheet_EV1.0.pdf"
+                        target="_blank" rel="noopener noreferrer">Kosky — KS-4GC300-datasheet</a></li>
+                <li><a href="https://www.geeksforgeeks.org/computer-networks/internal-components-of-router/"
+                        target="_blank" rel="noopener noreferrer">GeeksforGeeks — Internal components of router</a></li>
+                <li><a href="https://www.omadanetworks.com/ph/blog/2342/what-is-a-router-and-how-it-works-your-ultimate-guide/"
+                        target="_blank" rel="noopener noreferrer">TP-Link Omada — What is a router and how it works</a>
+                </li>
+            </ul>
+        </section>
+
+        <section class="section" aria-label="Terugnavigatie">
+            <a class="button secondary" href="../bewijsstukken.html">← Alle bewijsstukken</a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">// embedded systems portfolio</div>
+    </footer>
+</body>
+
+</html>
