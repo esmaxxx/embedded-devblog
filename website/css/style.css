@@ -439,3 +439,11 @@ tr:last-child td {
         padding-top: 70px;
     }
 }
+
+.evidence-image {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 20px auto;
+}
