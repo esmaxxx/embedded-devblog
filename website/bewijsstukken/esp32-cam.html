@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk | ESP32-CAM livebeelden</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">
+            ← Terug naar bewijsstukken
+        </a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/esp32-cam</p>
+
+        <h1>Livebeelden met de <span>ESP32-CAM</span></h1>
+
+        <p class="intro">
+            Voor het project Eye in the Sky heb ik een AI Thinker ESP32-CAM
+            geprogrammeerd. De camera stuurt livebeelden via wifi naar een
+            lokale webpagina. Ik heb de werkende beelden in Safari op mijn
+            Mac bekeken.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+            <p>
+                Ik wilde de ESP32-CAM aansluiten, programmeren en livebeelden
+                bekijken in een browser. Deze werkende cameraverbinding is
+                de basis voor verdere beeldverwerking en integratie in
+                het blimp-project Eye in the Sky.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Werking</h2>
+
+            <pre><code>ESP32-CAM krijgt voeding
+→ de camera start het programma
+→ de camera maakt verbinding met wifi
+→ de Serial Monitor toont het IP-adres
+→ ik open het adres in de browser
+→ Start Stream toont de livebeelden</code></pre>
+
+            <p>
+                De ESP32-CAM draait zelf een kleine webserver. Ik gebruik
+                dus een lokale webpagina, geen aparte camera-app en geen
+                videobestand dat ik moet openen.
+            </p>
+
+            <p>
+                De beelden worden verstuurd als MJPEG-stream (Motion JPEG):
+                losse JPEG-afbeeldingen die snel achter elkaar worden
+                weergegeven. In mijn huidige opstelling sla ik de beelden
+                niet op.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+
+            <ul class="content-list">
+                <li>AI Thinker ESP32-CAM met cameramodule</li>
+                <li>ESP32 DevKit als USB-naar-serieel adapter</li>
+                <li>Jumperkabels</li>
+                <li>USB-kabel voor voeding en data</li>
+                <li>Mac met Arduino IDE</li>
+                <li>ESP32-boardsoftware van Espressif</li>
+                <li>Arduino-voorbeeld CameraWebServer</li>
+                <li>Een geschikt 2,4GHz-wifi-netwerk</li>
+                <li>Safari voor het bekijken van de livebeelden</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Definitieve aansluitingen</h2>
+
+            <p>
+                Mijn ESP32-CAM heeft geen eigen USB-poort. Daarom gebruikte
+                ik de USB-naar-serieel adapter op de DevKit. EN naar GND
+                houdt de processor van de DevKit in reset, zodat ik de
+                camera kan programmeren.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Onderdeel</th>
+                            <th>Aansluiting</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DevKit RX0</td>
+                            <td>ESP32-CAM U0R</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit TX0</td>
+                            <td>ESP32-CAM U0T</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit VIN</td>
+                            <td>ESP32-CAM 5V</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit GND</td>
+                            <td>ESP32-CAM GND</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit EN</td>
+                            <td>GND op de DevKit zelf</td>
+                        </tr>
+                        <tr>
+                            <td>ESP32-CAM IO0</td>
+                            <td>GND op de camera, alleen voor uploadmodus</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Dit is de bedrading van mijn specifieke opstelling met
+                de DevKit in reset. Bij een losse USB-naar-serieel adapter
+                kunnen de aansluitlabels anders werken. Bij een ander
+                DevKit-model moet ook worden gecontroleerd of VIN bij
+                USB-voeding 5V beschikbaar maakt.
+            </p>
+
+            <p>
+                Ik wijzig de bedrading met de voeding losgekoppeld. Na
+                het uploaden haal ik de verbinding IO0 naar GND weg en
+                druk ik op RST van de camera. De overige verbindingen
+                blijven zitten.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Code en Arduino-instellingen</h2>
+
+            <p>
+                Ik gebruikte de bestaande CameraWebServer-sketch.
+                Deze bestaat uit meerdere bestanden, waaronder het
+                hoofdprogramma, de webservercode en de camera-instellingen.
+                Voor samenwerking moet ik daarom de volledige sketchmap
+                delen, niet alleen het .ino-bestand.
+            </p>
+
+            <ul class="content-list">
+                <li>Board: <code>ESP32 Wrover Module</code></li>
+                <li>Upload Speed: <code>115200</code></li>
+                <li>
+                    Partition Scheme:
+                    <code>Huge APP (3MB No OTA/1MB SPIFFS)</code>
+                </li>
+                <li>Serial Monitor: <code>115200</code> baud</li>
+                <li>
+                    Poort op mijn Mac:
+                    <code>/dev/cu.usbserial-110</code>
+                </li>
+                <li>
+                    In <code>board_config.h</code>:
+                    alleen <code>CAMERA_MODEL_AI_THINKER</code> actief
+                </li>
+            </ul>
+
+            <p>
+                De Wrover-boardinstelling bepaalt hier de bouw- en
+                uploadinstellingen. Mijn fysieke camerabord blijft een
+                AI Thinker ESP32-CAM. De actieve camera-instelling is:
+            </p>
+
+            <pre><code>#define CAMERA_MODEL_AI_THINKER</code></pre>
+
+            <p>
+                Onderstaand fragment toont alleen de wifi-instellingen,
+                niet het volledige cameraprogramma. De waarden zijn
+                voorbeelden. De echte netwerknaam en het wachtwoord
+                moeten precies overeenkomen, inclusief spaties.
+            </p>
+
+            <pre><code>const char* ssid = "Mijn Hotspot";
+const char* password = "VoorbeeldWachtwoord";</code></pre>
+
+            <p>
+                Voordat ik de code in GitLab of GitHub zet, haal ik
+                echte wifi-gegevens uit de gedeelde versie.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Livebeelden bekijken</h2>
+
+            <ol class="content-list">
+                <li>
+                    De camera met IO0 naar GND resetten en de code uploaden.
+                </li>
+                <li>
+                    IO0 van GND loshalen en opnieuw op RST drukken.
+                </li>
+                <li>
+                    De Serial Monitor openen op 115200 baud en wachten
+                    op de wifi-verbinding en het IP-adres.
+                </li>
+                <li>
+                    De laptop met hetzelfde netwerk als de camera verbinden.
+                </li>
+                <li>
+                    Het HTTP-adres in de browser openen en op
+                    Start Stream klikken.
+                </li>
+            </ol>
+
+            <p>Bij mijn werkende test verschenen deze meldingen:</p>
+
+            <pre><code>WiFi connected
+Camera Ready! Use 'http://192.168.1.78' to connect</code></pre>
+
+            <p>
+                Ik opende <code>http://192.168.1.78</code> in Safari
+                en kon de livebeelden bekijken. Het IP-adres kan veranderen,
+                dus ik controleer steeds het actuele adres in de
+                Serial Monitor. Het netwerk moet communicatie tussen
+                de laptop en camera toestaan.
+            </p>
+        </section>
+        <section class="evidence-section">
+            <h2><span>#</span> Foto's van de opstelling en het resultaat</h2>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/esp32-cam-opstelling.jpg"
+                alt="ESP32-CAM verbonden met een ESP32 DevKit via jumperkabels" loading="lazy">
+
+            <p class="image-caption">
+                Figuur 1. Mijn hardwareopstelling: de ESP32-CAM is met jumperkabels
+                verbonden met de DevKit. De DevKit dient als USB-naar-serieel
+                adapter voor het programmeren van de camera.
+            </p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/esp32-cam-livebeeld.jpg"
+                alt="CameraWebServer in Safari op adres 192.168.1.78 met zichtbaar camerabeeld" loading="lazy">
+
+            <p class="image-caption">
+                Figuur 2. De camerawebpagina in Safari op het lokale adres
+                192.168.1.78. Tijdens mijn livebeeldtest was het camerabeeld
+                zichtbaar. De geselecteerde resolutie is QVGA (320 × 240 pixels).
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Testaanpak en resultaten</h2>
+
+            <p>
+                Ik controleerde uploaden, camera-opstart, wifi en
+                browsertoegang afzonderlijk. Zo kon ik bepalen in
+                welke stap een probleem zat.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Verwacht resultaat</th>
+                            <th>Resultaat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Code uploaden</td>
+                            <td>Programma wordt naar de camera geschreven</td>
+                            <td>Geslaagd na uploadproblemen</td>
+                        </tr>
+                        <tr>
+                            <td>Camera opstarten</td>
+                            <td>Camera start het eigen programma</td>
+                            <td>Geslaagd bij de werkende test</td>
+                        </tr>
+                        <tr>
+                            <td>Wifi bij de werkende test</td>
+                            <td>Verbinding en IP-adres verschijnen</td>
+                            <td>Geslaagd: 192.168.1.78</td>
+                        </tr>
+                        <tr>
+                            <td>Webpagina openen in Chrome</td>
+                            <td>Camerawebpagina verschijnt</td>
+                            <td>Niet geslaagd: ERR_ADDRESS_UNREACHABLE</td>
+                        </tr>
+                        <tr>
+                            <td>Livebeelden bekijken in Safari</td>
+                            <td>Bewegend camerabeeld zichtbaar</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td>Wifi na aanpassen van gegevens</td>
+                            <td>Verbinding met het nieuwe netwerk</td>
+                            <td>
+                                Bleef op WiFi connecting;
+                                oorzaak niet vastgesteld
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Uploaden op een andere laptop</td>
+                            <td>Programma opnieuw uploaden</td>
+                            <td>
+                                Upload gelukt; nieuwe livebeeldtest
+                                nog niet vastgelegd
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat heb ik geleerd?</h3>
+            <p>
+                Ik heb geleerd hoe ik de ESP32-CAM via een DevKit
+                programmeer en hoe uploadmodus verschilt van normaal
+                opstarten. De verbinding IO0 naar GND is nodig bij
+                het starten in uploadmodus, maar moet daarna weg
+                om het programma te starten.
+            </p>
+
+            <p>
+                Ook begrijp ik beter hoe livebeelden via wifi werken.
+                De camera biedt zelf een lokale webpagina aan. Een
+                geslaagde upload betekent niet automatisch dat de
+                stream bereikbaar is: ook de camera-initialisatie,
+                wifi en browsertoegang moeten werken.
+            </p>
+
+            <h3>Waar liep ik tegenaan en hoe loste ik dit op?</h3>
+            <p>
+                Bij <code>No serial data received</code> kreeg de
+                uploader geen antwoord van de chip. Ik controleerde
+                de bedrading, resetprocedure, uploadmodus en poort.
+                In mijn verslag staat ook dat ik eerst de DevKit
+                in plaats van de camera programmeerde. Het vergelijken
+                van de MAC-adressen hielp om dit te herkennen.
+                EN naar GND op de DevKit maakte het programmeren
+                van de camera mogelijk.
+            </p>
+
+            <p>
+                Bij <code>Camera init failed with error 0x106</code>
+                werd de camerasensor niet herkend. De camera-instelling
+                en het lintkabeltje waren controlepunten. Later werkte
+                de camera, maar welke aanpassing deze fout precies
+                oploste is niet vastgesteld.
+            </p>
+
+            <p>
+                Chrome gaf <code>ERR_ADDRESS_UNREACHABLE</code>,
+                terwijl de stream in Safari wel werkte. De precieze
+                oorzaak van dit verschil is niet vastgesteld.
+            </p>
+
+            <p>
+                Na het wijzigen van de wifi-gegevens bleef
+                <code>WiFi connecting...</code> staan. Netwerknaam,
+                wachtwoord, 2,4GHz-ondersteuning en de inlogmethode
+                zijn dan controlepunten. Deze melding alleen bewijst
+                niet welke oorzaak van toepassing is.
+            </p>
+
+            <p>
+                Op een andere laptop verscheen
+                <code>No DFU capable USB device available</code>.
+                De boardkeuze was een controlepunt, omdat deze
+                opstelling via een seriële adapter uploadt en niet
+                via DFU. Na de configuratiestappen lukte het uploaden.
+                Een nieuwe livebeeldtest is nog niet vastgelegd.
+            </p>
+
+            <h3>Wat zou ik de volgende keer anders doen?</h3>
+            <p>
+                Ik leg vooraf de bedrading en instellingen vast en
+                controleer of het netwerk geschikt is. Bij iedere
+                geslaagde stap maak ik een screenshot of testnotitie.
+                Zo kan ik beter vaststellen welke wijziging een
+                probleem oplost. Voor samenwerking deel ik de
+                volledige sketch zonder geheime wifi-gegevens.
+            </p>
+
+            <h3>Volgende stap</h3>
+            <p>
+                Ik wil de toegang tot de stream onderzoeken en
+                beperken. Daarna kunnen we beeldverwerking voor
+                het wazig maken van gezichten en handen toevoegen
+                en de camera combineren met het servo- en
+                blimp-prototype. Dit bewijsstuk toont nog geen
+                werkende blur of beveiligde stream aan.
+            </p>
+
+            <p>
+                Niet opslaan voorkomt niet dat mensen herkenbaar
+                in beeld komen of dat een kijker zelf opnames
+                maakt. Daarom blijven datainbreuk en datamisbruik
+                belangrijke risico's binnen Eye in the Sky.
+            </p>
+        </section>
+
+
+
+        <section class="evidence-section">
+            <h2><span>#</span> Bronnen</h2>
+
+            <ul class="content-list">
+                <li>
+                    Mijn verslag:
+                    <em>ESP32-CAM live stream werkend krijgen</em>,
+                    aangevuld met latere testnotities.
+                </li>
+                <li>
+                    <a href="https://github.com/espressif/arduino-esp32/tree/3.3.12/libraries/ESP32/examples/Camera/CameraWebServer"
+                        target="_blank" rel="noopener noreferrer">
+                        Espressif — CameraWebServer-voorbeeldcode
+                    </a>
+                </li>
+                <li>
+                    <a href="https://docs.espressif.com/projects/esptool/en/latest/troubleshooting.html" target="_blank"
+                        rel="noopener noreferrer">
+                        Espressif — esptool troubleshooting
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>
