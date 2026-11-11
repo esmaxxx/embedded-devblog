@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk | Digital diary ontwerp</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">
+            ← Terug naar bewijsstukken
+        </a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/digital-diary</p>
+
+        <h1>Ontwerp van een <span>digital diary</span></h1>
+
+        <p class="intro">
+            Voor mijn eerste zelfstandige creatieve techproject ontwerp ik een
+            draagbaar spraakdagboek dat stemopnames lokaal bewaart. In dit
+            bewijsstuk werk ik de eisen, het functionele blokschema en een
+            voorlopige onderdelenkeuze uit. Ik heb de hardware nog niet
+            gebouwd of getest. De uitvoering en testresultaten documenteer
+            ik in een apart bewijsstuk.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Onderzoeksvraag</h2>
+            <p>
+                Welke onderdelen heb ik nodig om een draagbaar spraakdagboek
+                te bouwen dat opnames lokaal bewaart?
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Eisen en beperkingen</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nr</th>
+                            <th>Eis</th>
+                            <th>Hoe test ik dit?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Een stemopname starten en stoppen</td>
+                            <td>Ik neem een opname van 10 seconden op.</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Opnames opslaan, ook als de voeding uit is</td>
+                            <td>Ik zet het apparaat uit en weer aan, en de opname staat er nog.</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Een eerdere opname selecteren en afspelen</td>
+                            <td>Ik kies een opname uit een lijst en hoor haar.</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Op een scherm zien wat het apparaat doet</td>
+                            <td>Het scherm toont "opnemen" of "afspelen".</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Bediening via knoppen of aanraking</td>
+                            <td>Ik bedien alle functies zonder computer.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <ul class="content-list">
+                <li>
+                    Budget: maximaal € 50. Dit is mijn eerste zelfstandige
+                    creatieve techproject, dus ik houd het betaalbaar en eenvoudig.
+                </li>
+                <li>
+                    Nog onbekend: welke componenten ik precies nodig heb.
+                    Dat onderzoek ik in het onderdeel Onderdelenkeuze.
+                </li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel van het ontwerp</h2>
+
+            <p>
+                Ik onderzoek hoe een apparaat mijn stem kan opnemen, de opname
+                lokaal kan bewaren en eerdere opnamen kan afspelen. De gebruiker
+                moet via een scherm kunnen zien welke opname geselecteerd is
+                en of het apparaat opneemt of afspeelt.
+            </p>
+
+            <p>
+                Het touchscreen is de geplande bediening. Extra knoppen blijven
+                voorlopig optioneel.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Functioneel blokschema en voeding</h2>
+
+            <p>
+                Het blokschema is mijn eigen functionele ontwerp, gebaseerd op
+                de eisen. De blokken stellen functies voor, niet noodzakelijk
+                afzonderlijke modules. Een ontwikkelbord kan meerdere functies
+                combineren.
+            </p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-blokschema.jpg"
+                alt="Functioneel blokschema van het spraakdagboek met microfoon, verwerking, lokale opslag, touchscreen, audio-uitgang en luidspreker"
+                loading="lazy">
+
+            <p class="image-caption">
+                Figuur 1. Functioneel blokschema van het spraakdagboek. De pijlen
+                tonen de richting waarin informatie of audio wordt doorgegeven.
+                Ze stellen nog geen concrete draden of pinverbindingen voor.
+            </p>
+
+            <p>
+                Alle actieve onderdelen hebben een geschikte voeding nodig. Voor
+                de eerste versie onderzoek ik USB-voeding. Een draagbare
+                voedingsoplossing onderzoek ik later. De precieze
+                voedingsverbindingen en spanningen leg ik pas vast in het
+                elektrische schema.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Uitleg van de functies</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Functie</th>
+                            <th>Rol in mijn ontwerp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Microfoon</td>
+                            <td>Invoer. Hij neemt mijn stem op en stuurt het geluid naar de verwerking.</td>
+                        </tr>
+                        <tr>
+                            <td>Verwerking</td>
+                            <td>
+                                Het hoofdblok. Het regelt het opnemen en afspelen van opnames,
+                                het opslaan en teruglezen in de lokale opslag, en het tonen van
+                                het menu op het touchscreen. Het ontvangt bedieningsopdrachten
+                                van het touchscreen en voert de bijbehorende acties uit.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Lokale opslag</td>
+                            <td>Hier bewaar ik alle opnames, zodat ze beschikbaar blijven nadat het apparaat is
+                                uitgezet.</td>
+                        </tr>
+                        <tr>
+                            <td>Touchscreen</td>
+                            <td>
+                                Toont het menu en de status (opnemen of afspelen) en stuurt mijn
+                                aanrakingen door naar de verwerking. Het is dus zowel uitvoer als invoer.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Audio-uitgang</td>
+                            <td>Zet digitale audio om naar een audiosignaal en versterkt dit voor de luidspreker.</td>
+                        </tr>
+                        <tr>
+                            <td>Luidspreker</td>
+                            <td>Speelt de opnames af die ik uit de opslag kies.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Technische onderbouwing</h2>
+
+            <p>
+                Als inspiratie gebruik ik de video's
+                <em>Totally Spies ComPowder DIY</em> en
+                <em>How I Built a Digital Diary Inside My Makeup!!</em>.
+                Ze dienen als voorbeelden voor de vormgeving en het idee van
+                een digitaal dagboek. In de productafbeelding van de eerste
+                video wordt een ESP32-S3-bord met een rond touchscreen getoond.
+            </p>
+
+            <p>
+                Espressif beschrijft I2S voor digitale audio en
+                SD-kaartondersteuning voor het lezen en schrijven van
+                gegevens. Dit zijn mogelijke oplossingen voor het
+                opnemen, afspelen en bewaren van opnamen. Ik moet nog
+                controleren of het gekozen bord hiervoor geschikt is.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Onderdelenkeuze (concept)</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Onderdeel</th>
+                            <th>Functie</th>
+                            <th>Prijs</th>
+                            <th>Bron</th>
+                            <th>Waarom gekozen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ESP32-S3 rond touchscreenbord (1,28")</td>
+                            <td>Verwerking en touchscreen</td>
+                            <td>€ 12,19</td>
+                            <td> </td>
+                            <td>Combineert verwerking, scherm en aanraakbediening op één bord.</td>
+                        </tr>
+                        <tr>
+                            <td>INMP441 I2S-microfoon</td>
+                            <td>Stem invoeren</td>
+                            <td>€ 5,04</td>
+                            <td></td>
+                            <td>Digitale microfoon die I2S gebruikt [2].</td>
+                        </tr>
+                        <tr>
+                            <td>MAX98357A I2S-versterker</td>
+                            <td>Audio-uitgang</td>
+                            <td>€ 8,50</td>
+                            <td></td>
+                            <td>Zet digitale audio om en versterkt deze voor de luidspreker.</td>
+                        </tr>
+                        <tr>
+                            <td>Luidspreker 3 W, 4 Ω</td>
+                            <td>Opnamen afspelen</td>
+                            <td>± € 2,50 – € 4,50</td>
+                            <td></td>
+                            <td>Past bij het vermogen van de versterker.</td>
+                        </tr>
+                        <tr>
+                            <td>MicroSD-module (SPI)</td>
+                            <td>Opslag aansluiten</td>
+                            <td>€ 2,95</td>
+                            <td></td>
+                            <td>Maakt lokale opslag mogelijk [3].</td>
+                        </tr>
+                        <tr>
+                            <td>MicroSD-kaart 16 GB</td>
+                            <td>Opnamen bewaren</td>
+                            <td>± € 5 – € 8</td>
+                            <td></td>
+                            <td>Genoeg ruimte voor veel korte opnamen.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Totaal (indicatie)</strong></td>
+                            <td colspan="4">
+                                Ongeveer € 36 – € 41, exclusief verzendkosten. Mijn budget is € 50.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+            <p>
+                Dit is een voorlopige keuze. De definitieve keuze volgt nadat
+                ik de pinnen en specificaties van het bord heb gecontroleerd,
+                waaronder of er al een SD-slot op het bord zit.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Volgende stap</h2>
+
+            <p>
+                Na aanschaf test ik de onderdelen afzonderlijk en bouw ik
+                het prototype op. De uitvoering, testresultaten en reflectie
+                documenteer ik in aparte bewijsstukken.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Bronnen</h2>
+
+            <ol class="content-list">
+                <li>
+                    Esha Stem diary. (z.d.). <em>Totally Spies ComPowder DIY</em>
+                    [Video]. TikTok.
+                    <a href="https://vm.tiktok.com/ZGdXku8Cq/" target="_blank" rel="noopener noreferrer">
+                        https://vm.tiktok.com/ZGdXku8Cq/
+                    </a>
+                </li>
+                <li>
+                    Espressif Systems. (z.d.). <em>Inter-IC Sound (I2S)</em>.
+                    ESP-IDF Programming Guide.
+                    <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html"
+                        target="_blank" rel="noopener noreferrer">
+                        docs.espressif.com — I2S
+                    </a>
+                </li>
+                <li>
+                    Espressif Systems. (z.d.). <em>SD/SDIO/MMC Driver</em>.
+                    ESP-IDF Programming Guide.
+                    <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/storage/sdmmc.html"
+                        target="_blank" rel="noopener noreferrer">
+                        docs.espressif.com — SD/SDIO/MMC Driver
+                    </a>
+                </li>
+                <li>
+                    Mia Yilin. (23-08-2026).
+                    <em>How I Built a Digital Diary Inside My Makeup!!</em>
+                    [Video]. YouTube.
+                    <a href="https://youtube.com/shorts/EfXzdVo1wnw" target="_blank" rel="noopener noreferrer">
+                        https://youtube.com/shorts/EfXzdVo1wnw
+                    </a>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>
