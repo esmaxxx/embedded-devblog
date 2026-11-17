@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk | Servo aansturen met pijltjestoetsen</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">
+            ← Terug naar bewijsstukken
+        </a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/laptop-servo</p>
+
+        <h1>Servo aansturen met <span>pijltjestoetsen</span></h1>
+
+        <p class="intro">
+            Bewijsstuk [nummer invullen] — ik heb een servo op een ESP32-devkit
+            aangesloten en met de pijltjestoetsen van mijn MacBook laten draaien.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+
+            <p>
+                Ik wil een servo besturen vanaf mijn laptop met de pijltjestoetsen.
+                Dit is een eerste stap naar het bewegen van de pan-tilt-camera van
+                het project Eye in the Sky.
+            </p>
+
+            <p>
+                Omdat de livestream van de ESP32-CAM niet werkte met de andere
+                camera die ik van mijn teamgenoten kreeg, heb ik met mijn team
+                afgesproken dat ik de servo's eerst los laat draaien. In dit
+                bewijsstuk test ik de servo zonder camera.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+
+            <ul class="content-list">
+                <li>ESP32-devkit</li>
+                <li>Eén servo</li>
+                <li>Jumperkabels</li>
+                <li>USB-kabel</li>
+                <li>MacBook met Arduino IDE en Python 3</li>
+                <li>Python-bibliotheken <code>curses</code> en <code>pyserial</code></li>
+                <li>Git en HvA-GitLab</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Aansluiting</h2>
+
+            <pre><code>Signaaldraad servo → GPIO 18 van de ESP32-devkit
+Voedingsdraad servo → [vul de gebruikte voedingspin of aparte voeding in]
+GND-draad servo → GND
+GND servo en ESP32 → gemeenschappelijke GND</code></pre>
+
+            <p>
+                Het signaaldraad stuurt het besturingssignaal naar de servo. De
+                ESP32 genereert dat signaal op GPIO 18. De GND van de servo en
+                de ESP32 moeten met elkaar verbonden zijn. Vul de voedingsaansluiting
+                hierboven in zoals je de servo daadwerkelijk hebt aangesloten.
+            </p>
+
+            <p>
+                De USB-kabel verbindt de ESP32-devkit met mijn MacBook. Via deze
+                verbinding stuurt Python de lettercommando's naar de ESP32 en
+                ontvangt het programma de tekst die de ESP32 terugstuurt.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Foto van de opstelling</h2>
+
+            <!-- Plaats hier een foto van de opstelling: assets/images/servo-opstelling.jpg -->
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/servo-opstelling.jpg"
+                alt="ESP32-devkit met een servo aangesloten op GPIO 18, verbonden met een MacBook" loading="lazy">
+
+            <p class="image-caption">
+                Figuur 1. De servo is aangesloten op GPIO 18 van de ESP32-devkit.
+                De devkit is met USB verbonden met mijn MacBook.
+            </p>
+
+
+
+            <section class="evidence-section">
+                <h2><span>#</span> Code</h2>
+
+                <h3>Hoe het werkt</h3>
+
+                <pre><code>Pijltjestoets op de MacBook
+→ Python leest de toets met curses
+→ Python stuurt a, d of m via de seriële verbinding
+→ ESP32 leest de letter en past de servopositie aan
+→ ESP32 stuurt de nieuwe hoek als tekst terug
+→ Python toont het antwoord in het terminalvenster</code></pre>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Toets</th>
+                                <th>Letter naar ESP32</th>
+                                <th>Effect</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Pijltje links</td>
+                                <td><code>a</code></td>
+                                <td>Hoek 10° kleiner</td>
+                            </tr>
+                            <tr>
+                                <td>Pijltje rechts</td>
+                                <td><code>d</code></td>
+                                <td>Hoek 10° groter</td>
+                            </tr>
+                            <tr>
+                                <td>Pijltje omhoog of spatie</td>
+                                <td><code>m</code></td>
+                                <td>Servo naar het midden (90°)</td>
+                            </tr>
+                            <tr>
+                                <td><code>q</code></td>
+                                <td>Wordt niet naar de ESP32 gestuurd</td>
+                                <td>Python-programma sluit af</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>
+                    De sketch begint op 90°. De functie <code>constrain()</code>
+                    houdt de hoek tussen 10° en 170°. De stapgrootte is 10°.
+                </p>
+
+                <h3>Arduino-sketch op de ESP32</h3>
+
+                <p>
+                    Deze sketch gebruikt de bibliotheek <code>ESP32Servo</code>.
+                    <code>servo.attach()</code> koppelt de servo aan GPIO 18.
+                    <code>zetHoek()</code> begrenst de hoek, stuurt die naar de servo
+                    en schrijft de actuele hoek naar de seriële verbinding.
+                </p>
+
+                <pre><code>#include &lt;ESP32Servo.h&gt;
+
+Servo servo;
+const int SERVO_PIN = 18; // GPIO pin waarop de servo is aangesloten
+const int STAP = 10;      // aantal graden per toetsdruk
+int hoek = 90;            // huidige hoek
+
+void zetHoek(int nieuweHoek)
+{
+    hoek = constrain(nieuweHoek, 10, 170); // binnen de grenzen houden
+    servo.write(hoek);
+    Serial.print("Servo naar ");
+    Serial.print(hoek);
+    Serial.println(" graden");
+}
+
+void setup()
+{
+    Serial.begin(115200);
+    servo.setPeriodHertz(50);
+    servo.attach(SERVO_PIN, 500, 2400);
+    zetHoek(90);
+    Serial.println("Toetsen: a = links, d = rechts, m = midden");
+}
+
+void loop()
+{
+    if (Serial.available())
+    {
+        char toets = Serial.read();
+        if (toets == 'a')
+            zetHoek(hoek - STAP);
+        else if (toets == 'd')
+            zetHoek(hoek + STAP);
+        else if (toets == 'm')
+            zetHoek(90);
+        // andere tekens (zoals Enter) worden genegeerd
+    }
+}</code></pre>
+
+                <h3>Python-programma op de MacBook</h3>
+
+                <p>
+                    Python gebruikt <code>curses</code> om de pijltjestoetsen in het
+                    terminalvenster te lezen en <code>serial</code> om met de ESP32
+                    te communiceren. De poort is <code>/dev/cu.usbserial-10</code> en
+                    de snelheid is 115200 baud, gelijk aan <code>Serial.begin(115200)</code>
+                    in de Arduino-sketch.
+                </p>
+
+                <pre><code>import curses
+import time
+import serial
+
+POORT = "/dev/cu.usbserial-10"  # dezelfde poort als in Arduino
+BAUDRATE = 115200                 # moet gelijk zijn aan Serial.begin(...)
+
+
+def main(scherm):
+    curses.curs_set(0)  # cursor verbergen
+    scherm.addstr(
+        0, 0, "Pijltje links/rechts = servo | pijltje omhoog of spatie = midden | q = stoppen")
+
+    with serial.Serial(POORT, BAUDRATE, timeout=0.1) as esp:
+        time.sleep(2)               # wachten tot de ESP32 opnieuw is opgestart
+        esp.reset_input_buffer()    # oude berichten weggooien
+
+        while True:
+            toets = scherm.getch()  # wacht op een toetsdruk
+
+            if toets == curses.KEY_LEFT:
+                esp.write(b"a")
+            elif toets == curses.KEY_RIGHT:
+                esp.write(b"d")
+            elif toets in (curses.KEY_UP, ord(" ")):
+                esp.write(b"m")
+            elif toets == ord("q"):
+                break
+            else:
+                continue
+
+            time.sleep(0.05)  # even wachten op het antwoord van de ESP32
+            antwoord = esp.read_all().decode(errors="ignore").strip()
+            scherm.move(2, 0)
+            scherm.clrtoeol()  # oude regel wissen
+            scherm.addstr(2, 0, antwoord)
+            scherm.refresh()
+
+
+curses.wrapper(main)</code></pre>
+
+
+
+                <section class="evidence-section">
+                    <h2><span>#</span> Resultaat en test</h2>
+
+                    <p>
+                        Met de pijltjestoetsen van mijn MacBook kon ik de servo laten
+                        draaien. Links en rechts veranderden de hoek in stappen van
+                        10°. Pijltje omhoog of spatie zette de servo terug naar 90°.
+                        Met <code>q</code> sloot ik het Python-programma af. De ESP32
+                        stuurde de actuele hoek terug en Python toonde het antwoord op
+                        het scherm.
+                    </p>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Test</th>
+                                    <th>Verwacht resultaat</th>
+                                    <th>Resultaat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Aparte servo-testsketch</td>
+                                    <td>Controleren of de servo reageert</td>
+                                    <td>Getest voordat ik de laptopbesturing maakte; de precieze beweging uit die test
+                                        is
+                                        niet vastgelegd.</td>
+                                </tr>
+                                <tr>
+                                    <td>Hoek handmatig invoeren</td>
+                                    <td>De servo gaat naar de ingevoerde hoek</td>
+                                    <td>De eerste sketch is geschreven en getest.</td>
+                                </tr>
+                                <tr>
+                                    <td>Pijltje links en rechts</td>
+                                    <td>Hoek verandert in stappen van 10°</td>
+                                    <td>Getest met de pijltjestoetsen van de MacBook; de servo draaide.</td>
+                                </tr>
+                                <tr>
+                                    <td>Pijltje omhoog of spatie</td>
+                                    <td>Servo gaat terug naar 90°</td>
+                                    <td>Volgens mijn test werkte de terugkeer naar het midden.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>q</code></td>
+                                    <td>Python-programma sluit af</td>
+                                    <td>Volgens mijn test sloot het programma af.</td>
+                                </tr>
+                                <tr>
+                                    <td>Hoekgrenzen 10° en 170°</td>
+                                    <td>De hoek blijft binnen de ingestelde grenzen</td>
+                                    <td>De begrenzing staat in de sketch met <code>constrain()</code>; een aparte
+                                        grens-test
+                                        is niet vastgelegd.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!--een screenshot van de Terminal met de teruggestuurde hoeken -->
+                    <img class="evidence-image evidence-image-spaced" src="../assets/images/servo-terminal.png"
+                        alt="Terminal met het Python-programma dat de nieuwe servohoek toont" loading="lazy">
+
+                    <p class="image-caption">
+                        Figuur 4. De Terminal tijdens de test: Python toont de tekst met
+                        de actuele hoek die de ESP32 terugstuurt.
+                    </p>
+
+                    <!-- Plaats hier foto's van de servo in verschillende standen -->
+                    <img class="evidence-image evidence-image-spaced" src="../assets/images/servo-standen.jpg"
+                        alt="De servo in verschillende standen na het indrukken van de pijltjestoetsen" loading="lazy">
+
+                    <p class="image-caption">
+                        Figuur 5. De servo in verschillende standen. Voeg zo mogelijk de
+                        bijbehorende hoeken toe.
+                    </p>
+                </section>
+
+                <section class="evidence-section reflection">
+                    <h2><span>#</span> Reflectie</h2>
+
+                    <h3>Wat heb ik geleerd?</h3>
+                    <p>
+                        Ik heb geleerd dat een microcontroller en een computer via een
+                        seriële verbinding met elkaar communiceren. Beide kanten moeten
+                        dezelfde afspraken gebruiken: de poort, de baudrate en de letters
+                        die een commando voorstellen. Als ik een nieuwe functie toevoeg,
+                        moet ik vaak zowel de ESP32-sketch als het Python-programma aanpassen.
+                    </p>
+
+                    <p>
+                        Eerst een aparte testsketch gebruiken hielp me om de servo te
+                        controleren voordat ik de besturing uitbreidde. De precieze
+                        beweging van die eerste testsketch heb ik niet vastgelegd.
+                    </p>
+
+                    <h3>Waar liep ik tegenaan?</h3>
+                    <p>
+                        De poortnaam veranderde van <code>...-110</code> naar
+                        <code>...-10</code>. Ik heb de poort aangepast in het Python-bestand
+                        en in de Arduino IDE. Eerst draaide ook nog de oude sketch waarin
+                        ik zelf een hoek invoerde. Nadat ik de nieuwe sketch had geüpload,
+                        werkten de toetsen.
+                    </p>
+
+                    <h3>Hoe heb ik dit gecontroleerd?</h3>
+                    <p>
+                        Ik heb de servo eerst met een aparte testsketch getest. Daarna heb
+                        ik met de pijltjestoetsen de servo bestuurd. Python toonde de
+                        antwoordtekst met de actuele hoek die de ESP32 terugstuurde.
+                    </p>
+
+                    <h3>Volgende stap</h3>
+                    <p>
+                        Ik wil een tweede servo toevoegen voor het kantelen (omhoog en
+                        omlaag), zodra die beschikbaar is, en de seriële poort automatisch
+                        laten zoeken. Later wil ik de servo-aansturing combineren met de
+                        ESP32-CAM. De gezamenlijke werking is nog niet aangetoond.
+                    </p>
+                </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>

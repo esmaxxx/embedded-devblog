@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk | ESP32-CAM livestream troubleshooten</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">
+            ← Terug naar bewijsstukken
+        </a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/esp32-cam-troubleshooting</p>
+
+        <h1>ESP32-CAM <span>livestream</span> troubleshooten</h1>
+
+        <p class="intro">
+            Ik werk al meerdere sessies aan mijn AI Thinker ESP32-CAM voor het
+            project Eye in the Sky. Eerder lukte het om livebeelden in Safari
+            te bekijken
+            (<a href="esp32-cam.html">bewijsstuk met de eerste werkende livebeelden</a>).
+            Bij latere tests kwam de stream niet meer door, ook al meldde de
+            camera dat alles gestart was. In dit bewijsstuk leg ik vast welke
+            tests ik heb uitgevoerd, wat ik heb gezien en wat ik nog niet weet.
+            Het probleem is op dit moment niet opgelost.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Achtergrond</h2>
+
+            <p>
+                Mijn projectgroep heeft twee ESP32-CAM's. Bij mijn eerste
+                werkende test kwamen de livebeelden wel in Safari door. Daarna
+                kreeg ik van mijn teamgenoten een andere camera. Met die camera
+                lukt het niet om de stream werkend te krijgen. Ik kan niet
+                vaststellen of dit dezelfde camera is als bij mijn eerste
+                werkende test.
+            </p>
+
+            <p>
+                Ik heb hier op maandag 9, dinsdag 10 en woensdag 11 november
+                aan gewerkt, en als laatste op vrijdagochtend 13 november.
+                Een teamgenoot vertelde dat het bij hem ook niet lukte om de
+                stream werkend te krijgen. Ik heb dat zelf niet gecontroleerd.
+                Ik weet dus niet of hij dezelfde code, hetzelfde bord en
+                dezelfde bedrading gebruikte.
+            </p>
+
+            <p>
+                Na de sessie van vrijdag heb ik met mijn team besproken dat ik
+                de servo's los laat draaien, vanaf mijn laptop met de
+                pijltjestoetsen. Daarmee kan ik verder werken zonder dat ik
+                op een werkende camerastream hoef te wachten.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+            <p>
+                Ik wil de camerastream weer werkend krijgen, zodat ik de camera
+                kan gebruiken in het blimp-project Eye in the Sky. Daarbij wil
+                ik per test bepalen waar het misgaat: bij het opstarten, bij de
+                wifi-verbinding, bij de webserver of bij het versturen van het
+                beeld.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Probleem in het kort</h2>
+
+            <pre><code>ESP32-CAM start en maakt wifi-verbinding            ✔
+→ webserver (poort 80) en streamserver (poort 81)   ✔
+→ "Camera Ready!" in de Serial Monitor              ✔
+→ browser opent het IP-adres                        ✘ verbinding verbroken
+→ beeld of foto komt niet aan                       ✘</code></pre>
+
+            <p>
+                De camera zegt dus dat hij klaar is, maar de beelddata komt niet
+                bij de browser aan. Het IP-adres is nu <code>192.168.1.135</code>.
+                Bij mijn eerdere werkende test was dat <code>192.168.1.78</code>.
+                Waarom het adres is veranderd, heb ik niet onderzocht.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+
+            <ul class="content-list">
+                <li>AI Thinker ESP32-CAM met cameramodule</li>
+                <li>ESP32 DevKit (WROOM-32) als USB-naar-serieel adapter</li>
+                <li>Aparte 5V-voedingsmodule</li>
+                <li>Jumperkabels en USB-kabel</li>
+                <li>Mac met Arduino IDE, Safari, Chrome en Terminal</li>
+                <li>Telefoon op hetzelfde wifi-netwerk</li>
+                <li>Arduino-voorbeeld CameraWebServer</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Aansluitingen</h2>
+
+            <p>
+                Voor uploaden en de Serial Monitor gebruik ik dezelfde
+                opstelling als in mijn eerdere bewijsstuk. De DevKit is dan de
+                USB-naar-serieel adapter.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Onderdeel</th>
+                            <th>Aansluiting</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DevKit RX0</td>
+                            <td>ESP32-CAM U0R</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit TX0</td>
+                            <td>ESP32-CAM U0T</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit 5V / VIN</td>
+                            <td>ESP32-CAM 5V</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit GND</td>
+                            <td>ESP32-CAM GND</td>
+                        </tr>
+                        <tr>
+                            <td>DevKit EN</td>
+                            <td>GND op de DevKit zelf</td>
+                        </tr>
+                        <tr>
+                            <td>ESP32-CAM IO0</td>
+                            <td>GND op de camera, alleen tijdens uploaden</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Voor de test met een aparte voeding heb ik de DevKit losgehaald
+                en de camera alleen met twee draden op de voedingsmodule
+                aangesloten: 5V naar 5V en GND naar GND. IO0 was dan niet met GND
+                verbonden, zodat de camera zijn programma start.
+            </p>
+
+            <p>
+                Tijdens het testen zag ik in de Serial Monitor ineens tekst van
+                mijn servoprogramma. Dat gebeurde toen de draad van EN naar GND
+                weg was: de DevKit draaide toen zijn eigen code en de Serial
+                Monitor liet de DevKit zien in plaats van de camera.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Code en instellingen</h2>
+
+            <p>
+                Ik gebruikte nog steeds het CameraWebServer-voorbeeld. Deze
+                instellingen heb ik gebruikt of aangepast:
+            </p>
+
+            <ul class="content-list">
+                <li>Wifi-slaapstand uitgeschakeld met <code>WiFi.setSleep(false);</code></li>
+                <li>Zendkracht verlaagd met <code>WiFi.setTxPower(WIFI_POWER_11dBm);</code></li>
+                <li>Uploadsnelheid verlaagd van 460800 naar <code>115200</code> baud</li>
+                <li>Extra debug-uitvoer aangezet in de Serial Monitor</li>
+                <li>Een melding toegevoegd die een redennummer toont als de wifi wordt verbroken</li>
+            </ul>
+
+            <pre><code>WiFi.setSleep(false);
+WiFi.setTxPower(WIFI_POWER_11dBm);</code></pre>
+
+            <p>
+                De regel voor de zendkracht stond al in mijn code. Een lagere
+                zendkracht gaf dus geen verbetering. Een melding over een
+                verbroken wifi-verbinding verscheen in de testlogs niet.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Wat de Serial Monitor liet zien</h2>
+
+            <p>De camera meldde bij het opstarten:</p>
+
+            <pre><code>WiFi connected
+startCameraServer(): Starting web server on port: '80'
+startCameraServer(): Starting stream server on port: '81'
+Camera Ready! Use 'http://192.168.1.135' to connect</code></pre>
+
+            <p>
+                Het vrije interne geheugen bleef stabiel rond 43 kB
+                (43112 B en later 43064 B). Een geheugenlek lijkt daarom niet
+                voor de hand te liggen. Het is wel een aandachtspunt, maar geen
+                bewijs dat het probleem bij het geheugen zit.
+            </p>
+
+            <p>
+                Zodra ik de stream opende, verscheen na ongeveer 6 seconden
+                steeds dezelfde fout:
+            </p>
+
+            <pre><code>[ 42658][I][app_httpd.cpp:101] enable_led(): Set LED intensity to 0
+[ 48510][E][app_httpd.cpp:278] stream_handler(): Send frame failed</code></pre>
+
+            <p>
+                Dat patroon kwam bij elke poging terug, ongeveer 16 seconden na
+                de vorige poging. Bij een losse foto verscheen
+                <code>capture_handler(): JPG: 18185B 6192 ms</code>. De camera
+                maakte dus wel een JPEG-afbeelding, maar het versturen mislukte.
+                Een foto maken en een foto ontvangen zijn twee verschillende
+                dingen.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Wat de browsers lieten zien</h2>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/esp32-cam-safari-poort80.jpg"
+                alt="Safari meldt dat de netwerkverbinding verbroken is bij het openen van 192.168.1.135"
+                loading="lazy">
+
+            <p class="image-caption">
+                Figuur 1. Safari op de Mac: de netwerkverbinding wordt verbroken bij
+                het openen van <code>http://192.168.1.135</code> (poort 80).
+            </p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/esp32-cam-safari-poort81.jpg"
+                alt="Safari geeft dezelfde foutmelding bij 192.168.1.135 op poort 81" loading="lazy">
+
+            <p class="image-caption">
+                Figuur 2. Dezelfde melding bij de streamserver op poort 81
+                (<code>http://192.168.1.135:81/stream</code>).
+            </p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/esp32-cam-chrome-zwart.jpg"
+                alt="Chrome toont een zwart scherm bij de stream-URL" loading="lazy">
+
+            <p class="image-caption">
+                Figuur 3. Chrome toont bij de stream-URL een zwart scherm, zonder
+                foutmelding en zonder beeld.
+            </p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/esp32-cam-chrome-blanco.jpg"
+                alt="Chrome toont een blanco hoofdpagina van de camera" loading="lazy">
+
+            <p class="image-caption">
+                Figuur 4. De hoofdpagina in Chrome blijft blanco. Dat laat zien dat
+                de verbinding opent, maar dat de inhoud niet volledig aankomt.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Testen in de Terminal</h2>
+
+            <p>
+                Om browsers uit te sluiten testte ik met <code>curl</code>
+                (een programma dat een webadres opvraagt zonder browser):
+            </p>
+
+            <pre><code>curl -v --max-time 15 http://192.168.1.135/capture -o foto.jpg</code></pre>
+
+            <p>De belangrijkste regels uit de uitvoer:</p>
+
+            <pre><code>&lt; HTTP/1.1 200 OK
+&lt; Content-Type: image/jpeg
+&lt; Content-Length: 18185
+* transfer closed with 18185 bytes remaining to read
+curl: (18) transfer closed with 18185 bytes remaining to read</code></pre>
+
+            <p>
+                De camera antwoordde dus met <code>200 OK</code> en kondigde een
+                foto aan, maar na ongeveer 6 seconden werd de verbinding gesloten
+                zonder dat er beelddata binnen was. Bij een tweede poging
+                kondigde de camera een kleinere foto van 3787 bytes aan. Ook die
+                kwam niet binnen. Het bestand <code>foto.jpg</code> bestond daarna
+                niet.
+            </p>
+
+            <p>
+                Op 11 november gaf een verzoek naar <code>/status</code> wel een
+                antwoord. Tien pingpakketten (testpakketten) van 1400 bytes
+                kwamen allemaal terug, met 0% pakketverlies. Kleine antwoorden
+                kwamen dus aan, maar de beelddata niet.
+            </p>
+
+            <p>
+                Per ongeluk plakte ik een deel van de ping-uitvoer in de Terminal.
+                Daardoor verschenen meldingen zoals
+                <code>zsh: command not found: 1408</code>. Die staan los van het
+                cameraprobleem.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Testaanpak en resultaten</h2>
+
+            <p>
+                Ik testte onderdelen afzonderlijk om te bepalen in welke stap het
+                misging.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Verwacht resultaat</th>
+                            <th>Resultaat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Wifi op thuisnetwerk, na het herstellen van een hoofdletterfout in mijn
+                                netwerkinstellingen</td>
+                            <td>Verbinding en IP-adres</td>
+                            <td>Geslaagd: 192.168.1.135</td>
+                        </tr>
+                        <tr>
+                            <td>Opstarten van de web- en streamserver</td>
+                            <td>Meldingen voor poort 80 en 81</td>
+                            <td>Geslaagd: Camera Ready</td>
+                        </tr>
+                        <tr>
+                            <td>Hoofdpagina openen in Safari</td>
+                            <td>Camerawebpagina verschijnt</td>
+                            <td>Niet geslaagd: netwerkverbinding verbroken</td>
+                        </tr>
+                        <tr>
+                            <td>Stream openen op poort 81 in Safari</td>
+                            <td>Bewegend beeld</td>
+                            <td>Niet geslaagd: dezelfde melding</td>
+                        </tr>
+                        <tr>
+                            <td>Stream en hoofdpagina in Chrome</td>
+                            <td>Beeld of pagina</td>
+                            <td>Niet geslaagd: zwart scherm en blanco pagina</td>
+                        </tr>
+                        <tr>
+                            <td>Adres openen op een telefoon op hetzelfde wifi</td>
+                            <td>Pagina verschijnt</td>
+                            <td>Niet geslaagd: geen serververbinding mogelijk</td>
+                        </tr>
+                        <tr>
+                            <td>Verzoek naar <code>/status</code></td>
+                            <td>Camera-instellingen als antwoord</td>
+                            <td>Geslaagd (11 november)</td>
+                        </tr>
+                        <tr>
+                            <td>Tien pingpakketten van 1400 bytes</td>
+                            <td>Pakketten komen terug</td>
+                            <td>Geslaagd: 0% pakketverlies (11 november)</td>
+                        </tr>
+                        <tr>
+                            <td><code>curl</code> naar <code>/capture</code></td>
+                            <td>Foto ontvangen</td>
+                            <td>Niet geslaagd: koptekst aangekomen, 0 bytes beelddata, foutmelding 18</td>
+                        </tr>
+                        <tr>
+                            <td>Serial Monitor tijdens de stream</td>
+                            <td>Geen foutmeldingen</td>
+                            <td>Niet geslaagd: <code>Send frame failed</code> na ongeveer 6 seconden</td>
+                        </tr>
+                        <tr>
+                            <td>Telefoonhotspot in plaats van thuisnetwerk</td>
+                            <td>Pagina opent</td>
+                            <td>Camera kreeg verbinding, maar het IP-adres opende niet in Safari (11 november)</td>
+                        </tr>
+                        <tr>
+                            <td>Camera voeden met aparte voedingsmodule</td>
+                            <td>Stream werkt bij stabielere voeding</td>
+                            <td>Niet geslaagd: <code>Send frame failed</code> bleef</td>
+                        </tr>
+                        <tr>
+                            <td>Zendkracht verlagen naar 11 dBm</td>
+                            <td>Stabielere verbinding</td>
+                            <td>Geen verbetering</td>
+                        </tr>
+                        <tr>
+                            <td>Uploadsnelheid verlagen naar 115200 na de fout
+                                <code>Unable to verify flash chip connection</code>
+                            </td>
+                            <td>Upload lukt</td>
+                            <td>Code draaide later weer; welke handeling de fout precies oploste is niet vastgesteld
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Wat ik hieruit kan en niet kan concluderen</h2>
+
+            <ul class="content-list">
+                <li>
+                    De ESP32-CAM start, maakt wifi-verbinding, start de servers
+                    en maakt een JPEG-beeld.
+                </li>
+                <li>
+                    Kleine antwoorden komen aan, zoals de koptekst van het
+                    HTTP-antwoord en <code>/status</code>. Beelddata komt niet aan.
+                </li>
+                <li>
+                    Het probleem verschijnt op meerdere apparaten (Mac en telefoon)
+                    en in meerdere programma's (Safari, Chrome en curl). Een
+                    probleem alleen op mijn Mac of in één browser is daardoor
+                    minder waarschijnlijk.
+                </li>
+                <li>
+                    Een aparte voedingsmodule en een lagere zendkracht losten het
+                    probleem niet op. Een voedingsprobleem is daardoor minder
+                    waarschijnlijk, maar niet uitgesloten, omdat ik de kwaliteit
+                    van de voeding niet heb gemeten.
+                </li>
+                <li>
+                    Bij mijn eerste test werkte de stream wel. Nu gebruik ik een
+                    andere camera, en een teamgenoot meldde ook problemen. Een
+                    verschil in de camera of het bord is daardoor een mogelijke
+                    oorzaak. Dat heb ik niet vastgesteld.
+                </li>
+                <li>
+                    De exacte oorzaak is niet vastgesteld. Het kan bijvoorbeeld
+                    gaan om de wifi-verbinding of antenne van de camera, de
+                    router, de manier waarop de code beelden verstuurt, of
+                    hardware. Dat kan ik met deze tests niet verder onderscheiden.
+                </li>
+                <li>
+                    Ik kan op basis van deze tests niet concluderen dat de
+                    cameramodule kapot is.
+                </li>
+            </ul>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat heb ik geleerd?</h3>
+            <p>
+                Dat "Camera Ready" alleen zegt dat de software is opgestart. Het
+                zegt niet dat beelden bij de browser aankomen. Ik heb geleerd dat
+                je het probleem in stappen kunt opdelen: opstarten, wifi, kleine
+                antwoorden, grote antwoorden en daarna de browser. Met
+                <code>curl</code> en ping kon ik een browser uitsluiten.
+            </p>
+
+            <p>
+                Ik heb ook geleerd dat de Serial Monitor altijd laat zien welk
+                bord er actief is. Zonder EN naar GND toonde hij mijn
+                servoprogramma op de DevKit, niet de camera.
+            </p>
+
+            <h3>Waar liep ik tegenaan?</h3>
+            <p>
+                Ik testte veel dingen kort na elkaar: netwerken, code,
+                voeding, zendkracht en uploadsnelheid. Daardoor weet ik niet
+                zeker welke aanpassing invloed had. Bij de uploadfout draaide
+                de code later weer, maar welke handeling dat oploste heb ik niet
+                afzonderlijk vastgelegd. Ook kon ik de nieuwe camera niet
+                vergelijken met mijn eerste camera, omdat ik niet meer
+                kon vaststellen welke camera dat was. De oorzaak van het
+                streamprobleem is nog onbekend.
+            </p>
+
+            <h3>Wat zou ik de volgende keer anders doen?</h3>
+            <p>
+                Ik wijzig steeds één ding tegelijk en schrijf direct op wat ik
+                heb aangepast en wat er gebeurde. Een screenshot of lognotitie
+                maak ik vóór de volgende wijziging. Bij meerdere camera's geef ik
+                elke camera een eigen label, zodat ik later weet welke camera ik
+                heb gebruikt.
+            </p>
+
+            <h3>Volgende stap</h3>
+            <ol class="content-list">
+                <li>
+                    In de code het resultaat van de verzendfunctie en eventuele
+                    foutmeldingen vastleggen, zodat ik zie waar het versturen
+                    stopt.
+                </li>
+                <li>
+                    Dezelfde code op een andere ESP32-CAM uploaden, als die
+                    beschikbaar is. Zo kan ik zien of het probleem bij één
+                    camera ligt of bij de code, het netwerk of de omgeving.
+                </li>
+                <li>
+                    De camera dichtbij de router testen en controleren of mijn
+                    bord een interne of externe antenne gebruikt.
+                </li>
+                <li>
+                    De servo's afzonderlijk laten werken en daarna pas combineren
+                    met de camera. Dit heb ik met mijn team afgesproken. Het
+                    servo-onderzoek documenteer ik apart. Bij de combinatie let
+                    ik op voeding, gedeelde GND, beschikbare pinnen en een
+                    mogelijk conflict tussen de PWM-aansturing van de servo en
+                    de klok van de camera. Dat laatste is een aandachtspunt,
+                    geen vastgesteld probleem.
+                </li>
+            </ol>
+
+            <p>
+                Dit bewijsstuk toont dus nog geen werkende stream. Het legt vast
+                welke oorzaken ik heb getest en welke ik nog niet kan uitsluiten.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Bronnen</h2>
+
+            <ul class="content-list">
+                <li>
+                    Eigen testnotities, Serial Monitor-uitvoer en Terminal-uitvoer
+                    van 11 en 13 november 2026.
+                </li>
+                <li>
+                    <a href="https://github.com/espressif/arduino-esp32/tree/3.3.12/libraries/ESP32/examples/Camera/CameraWebServer"
+                        target="_blank" rel="noopener noreferrer">
+                        Espressif — CameraWebServer-voorbeeldcode
+                    </a>
+                </li>
+                <li>
+                    <a href="https://docs.espressif.com/projects/esptool/en/latest/troubleshooting.html" target="_blank"
+                        rel="noopener noreferrer">
+                        Espressif — esptool troubleshooting
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>
