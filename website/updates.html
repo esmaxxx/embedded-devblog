@@ -261,138 +261,116 @@
                 <h2>Updates ESP32-CAM</h2>
 
                 <p>
-                    Vandaag ben ik met een frisse blik verdergegaan met de ESP32-CAM. Als eerste heb ik
-                    opnieuw de bedrading gecontroleerd. Ik vond daarbij geen duidelijke fout, maar de
-                    camera kreeg aanvankelijk geen verbinding met wifi. In de Serial Monitor bleef
-                    steeds ‘WiFi connecting...’ staan.
-                </p>
-
-                <p>
-                    Daarom heb ik mijn eigen telefoonhotspot geprobeerd. Daarmee kreeg de ESP32-CAM
-                    later wel verbinding met wifi, maar het lokale IP-adres opende niet in Safari.
-                    Vervolgens ben ik teruggegaan naar mijn thuisnetwerk, omdat de camera daar eerder
-                    wel op had gewerkt. Ik heb verschillende testcodes geprobeerd en mijn
-                    netwerkinstellingen gecontroleerd. Daarbij ontdekte ik een fout met een hoofdletter
-                    waar een kleine letter moest staan. Nadat ik dat had aangepast, kreeg de ESP32-CAM
-                    verbinding en verscheen het lokale IP-adres 192.168.1.135. Toch kon Safari de pagina
-                    nog steeds niet openen. De browser meldde dat de netwerkverbinding verbroken was.
+                    Ik ben verdergegaan met de ESP32-CAM. Ik controleerde eerst de bedrading en vond geen
+                    duidelijke fout, maar de camera kreeg aanvankelijk geen wifi-verbinding. Na het testen met
+                    mijn hotspot en mijn thuisnetwerk bleek een hoofdletter in de netwerkinstellingen fout te
+                    zijn. Daarna kreeg de camera verbinding en het IP-adres 192.168.1.135, maar Safari kon de
+                    pagina niet openen.
                 </p>
 
                 <h3>Controleren wat wel werkte</h3>
                 <p>
-                    Om gerichter te onderzoeken waar het misging, heb ik via de Terminal op mijn Mac
-                    verschillende tests uitgevoerd. Een verzoek naar <code>/status</code> gaf de
-                    camera-instellingen terug. De ESP32 was dus bereikbaar en kon een klein antwoord
-                    versturen. Daarnaast heb ik tien pingpakketten van 1400 bytes verstuurd. Alle tien
-                    kwamen terug, met 0% pakketverlies. Dat maakte een algemeen probleem met grotere
-                    netwerkpakketten minder waarschijnlijk, maar sloot een probleem met HTTP of het
-                    versturen van camerabeelden niet uit.
+                    Via de Terminal zag ik dat de ESP32 bereikbaar was. <code>/status</code> gaf de
+                    camera-instellingen terug en tien pingpakketten van 1400 bytes kwamen zonder verlies
+                    terug. Een algemeen probleem met grotere netwerkpakketten werd daardoor minder waarschijnlijk.
                 </p>
 
-                <h3>Een losse foto opvragen</h3>
+                <h3>De foto komt niet binnen</h3>
                 <p>
-                    Daarna heb ik met <code>curl</code> een losse foto opgevraagd via
-                    <code>http://192.168.1.135/capture</code>. De ESP32 antwoordde met
-                    <code>HTTP/1.1 200 OK</code> en kondigde een JPEG-afbeelding van 3132 bytes aan.
-                    De informatie over de foto kwam dus wel binnen, maar de foto zelf niet.
-                    Na ongeveer zes seconden werd de verbinding gesloten, terwijl alle 3132 bytes
-                    nog ontbraken. De Terminal gaf daarom foutmelding 18: de overdracht was afgebroken
-                    voordat de aangekondigde gegevens waren ontvangen.
-                </p>
-
-                <p>
-                    Tijdens het testen plakte ik ook per ongeluk een deel van de ping-uitvoer terug
-                    in de Terminal. Daardoor kreeg ik meldingen zoals
-                    <code>zsh: command not found: 1408</code>. Die stonden los van het cameraprobleem:
-                    de Terminal probeerde de resultaatregels als opdrachten uit te voeren.
-                </p>
-
-                <h3>Meer informatie uit de Serial Monitor</h3>
-                <p>
-                    Om meer inzicht te krijgen, heb ik uitgebreidere debug-uitvoer gebruikt. Tijdens
-                    een upload kreeg ik een foutmelding over de verbinding met het flashgeheugen:
-                    <code>Unable to verify flash chip connection</code>. Het bord werd wel herkend,
-                    maar die upload mislukte. Als mogelijke oplossing werd voorgesteld om de
-                    uploadsnelheid te verlagen van 460800 naar 115200 baud en opnieuw te uploaden
-                    met IO0 verbonden met GND. Later draaide de code weer en verschenen de uitgebreide
-                    opstartmeldingen. Welke handeling de uploadfout precies oploste, heb ik niet
-                    afzonderlijk vastgesteld.
-                </p>
-
-                <p>
-                    De Serial Monitor liet zien dat de webserver op poort 80 en de streamserver op
-                    poort 81 startten. Er verscheen ook ‘Camera Ready!’. Dat bevestigde dat de software
-                    opstartte, maar niet dat de beelden daadwerkelijk bij de browser aankwamen.
-                    Er was ongeveer 43 kB intern werkgeheugen vrij. Dat was een aandachtspunt,
-                    maar op zichzelf geen bewijs dat het probleem door geheugentekort kwam.
-                </p>
-
-                <p>
-                    In mijn code stond <code>WiFi.setSleep(false);</code> al op de juiste plaats.
-                    Wifi-slaapstand was dus al uitgeschakeld. Ook had ik een functie toegevoegd die
-                    een melding met een redennummer zou geven wanneer de wifi werd verbroken.
-                    In de gedeelde testlogs verscheen zo’n melding niet.
-                </p>
-
-                <h3>De camera maakt wel een foto</h3>
-                <p>
-                    Bij een volgende test kondigde de ESP32 een foto van 18.185 bytes aan.
-                    Tegelijk verscheen in de Serial Monitor:
-                    <code>capture_handler(): JPG: 18185B 6192 ms</code>.
-                    Daaruit bleek dat de camera JPEG-beeldgegevens produceerde en dat het verwerken
-                    van het verzoek ongeveer 6,2 seconden duurde. In de getoonde Terminal-uitvoer
-                    waren nog steeds geen beeldgegevens ontvangen. De logregel bewijst dus niet
-                    dat de foto succesvol was verstuurd. Het onderscheid tussen een foto maken
-                    en die foto ontvangen was hierbij belangrijk.
-                </p>
-
-                <h3>Vergelijken met een ander apparaat en netwerk</h3>
-                <p>
-                    Ik heb het camera-adres vervolgens ook op mijn telefoon geprobeerd, op hetzelfde
-                    wifi-netwerk. Safari gaf daar eveneens aan dat de pagina niet geopend kon worden
-                    omdat de netwerkverbinding verbroken was. Daardoor werd een probleem dat alleen
-                    op mijn Mac speelde minder waarschijnlijk. Ook de hotspot bood bij mijn tests
-                    geen oplossing voor het openen van de camera. Dat maakte mijn thuisrouter als
-                    enige oorzaak minder waarschijnlijk, maar sloot een netwerkprobleem niet
-                    definitief uit.
-                </p>
-
-                <h3>Verder werken met de servo’s</h3>
-                <p>
-                    Omdat de camerabeelden nog niet doorkwamen, heb ik onderzocht of ik ondertussen
-                    verder kon met de servo’s. Een servo heeft geen werkende camerastream nodig en
-                    kan zelfstandig door de ESP32 worden aangestuurd. Camera en servo’s kunnen in
-                    principe ook samen op hetzelfde bord werken. Daarbij moet ik rekening houden
-                    met geschikte voeding, een gedeelde GND, beschikbare aansluitpinnen en het
-                    voorkomen van een conflict tussen de PWM-aansturing van de servo en de klok
-                    van de camera. Dit heb ik vandaag besproken, maar de gezamenlijke werking
-                    is nog niet aangetoond.
+                    Met <code>curl</code> vroeg ik een losse foto op via <code>/capture</code>. De ESP32
+                    antwoordde met <code>HTTP/1.1 200 OK</code> en kondigde een JPEG aan. De foto zelf kwam
+                    niet binnen. Na ongeveer zes seconden werd de verbinding gesloten en gaf de Terminal
+                    foutmelding 18. De Serial Monitor toonde <code>capture_handler(): JPG: 18185B 6192 ms</code>.
+                    De camera maakte dus wel een JPEG, maar dat bewijst niet dat de foto werd verstuurd.
+                    Op mijn telefoon, op hetzelfde wifi-netwerk, gaf Safari dezelfde melding. Een probleem
+                    dat alleen op mijn Mac speelt, werd daardoor minder waarschijnlijk.
                 </p>
 
                 <h3>Conclusie en vervolgstap</h3>
                 <p>
-                    Aan het einde van deze tests wist ik dat de ESP32 verbinding kon maken met wifi,
-                    dat kleine HTTP-antwoorden aankwamen en dat de camera een JPEG kon produceren.
-                    Het ontvangen van de complete foto bleef echter mislukken. De exacte oorzaak
-                    is nog niet vastgesteld. Een probleem met software, de HTTP/TCP-overdracht,
-                    wifi of hardware en voeding blijft mogelijk. Ik kan op basis van deze tests
-                    niet concluderen dat de cameramodule kapot is, dat de voeding tekortschiet of
-                    dat PSRAM de oorzaak is.
+                    De ESP32 maakt verbinding met wifi, kleine HTTP-antwoorden komen aan en de camera
+                    produceert een JPEG. Het ontvangen van de complete foto mislukt nog. De oorzaak is niet
+                    vastgesteld en kan in de software, de HTTP/TCP-overdracht, het wifi-netwerk of de
+                    hardware en voeding liggen. Ik kan op basis van deze tests niet concluderen dat de
+                    camera kapot is, dat de voeding tekortschiet of dat PSRAM de oorzaak is.
                 </p>
 
                 <p>
-                    Mijn volgende stap is om bij het versturen van de foto expliciet het resultaat
-                    van de verzendfunctie en eventuele foutmeldingen vast te leggen. Daarna wil
-                    ik steeds één wijziging tegelijk testen. De servo’s wil ik eerst afzonderlijk
-                    laten werken en pas daarna combineren met de camera. Zo kan ik beter herkennen
-                    welke aanpassing invloed heeft en voorkom ik dat verschillende problemen door
-                    elkaar gaan lopen.
-
-                    Ik ben me er bewust van dat dit een veelste lange update is geworden. Nadat de servos bestuurbaar
-                    zijn via
-                    mijn laptop samen met de esp cam zal dit allemaal worden opgenomen in bewijsstuk 8 en de update
-                    verkort.
+                    Mijn volgende stap is om bij het versturen van de foto het resultaat van de
+                    verzendfunctie vast te leggen en daarna steeds één wijziging tegelijk te testen.
+                    Omdat een servo geen camerastream nodig heeft, werk ik ondertussen aan de servo's.
+                    Eerst laat ik ze afzonderlijk werken en pas daarna combineer ik ze met de camera.
+                    Mogelijke knelpunten zijn voeding, een gedeelde GND, vrije pinnen en een conflict
+                    tussen de PWM van de servo en de klok van de camera. Dat laatste is nog niet getest.
                 </p>
+
+                <p>
+                    Zodra de servo's via mijn laptop bestuurbaar zijn samen met de ESP32-CAM, neem ik dit
+                    op in bewijsstuk 8 en verkort ik deze update.
+                </p>
+            </article>
+            </article>
+            <article class="project-card">
+                <p class="card-number">14 NOVEMBER 2026</p>
+                <h2>Servo's testen en met pijltjestoetsen besturen</h2>
+                <p>
+                    Vandaag heb ik de servo's aangesloten op de voedingsmodule en de devkit. De servo's
+                    waren met code te besturen. Het enige wat ik daarna nog moest doen, was de camera
+                    met de laptop verbinden, zodat ik alles samen kon testen.
+                </p>
+                <div class="tags">
+                    <span>eye in the sky</span>
+                    <span>testen</span>
+                    <span>hardware</span>
+                </div>
+                <p class="status">○ in uitvoering</p>
+            </article>
+            </article>
+            <article class="project-card">
+                <p class="card-number">15 NOVEMBER 2026</p>
+                <h2>Onderzoek naar mijn casus voor de seminar</h2>
+                <p>
+                    Vandaag heb ik onderzoek gedaan naar mijn casus voor de seminar. Ik heb
+                    verschillende bronnen geraadpleegd en mijn bevindingen genoteerd in een aparte google document die
+                    ik later kan gebruiken voor mijn presentatie.
+
+                </p>
+                <div class="tags">
+                    <span>onderzoek</span>
+                    <span>seminar</span>
+                </div>
+                <p class="status">o afgerond</p>
+            </article>
+            <article class="project-card">
+                <p class="card-number">16 NOVEMBER 2026</p>
+                <h2>Beetje administratie bijgehouden</h2>
+                <p>
+                    Vandaag heb ik wat administratie bijgehouden voor mijn project. Ik heb
+                    verschillende documenten georganiseerd en mijn notities geordend, zodat ik
+                    alles gemakkelijk kan terugvinden.Hierbij heb ik ook mijn devblog geupdate.
+
+                </p>
+                <div class="tags">
+                    <span>administratie</span>
+                    <span>devblog</span>
+                </div>
+                <p class="status">o afgerond</p>
+            </article>
+            <article class="project-card">
+                <p class="card-number">18 NOVEMBER 2026</p>
+                <h2>Onderzoek naar hoe ik de twee servos kan aansturen en voorbereiden op seminar</h2>
+                <p>
+                    Vandaag heb ik onderzoek gedaan naar hoe ik de twee servos kan aansturen. Ik heb
+                    verschillende bronnen geraadpleegd en mijn bevindingen genoteerd in een aparte google document die
+                    ik later kan gebruiken voor mijn presentatie.Daarbij ben ik bezig geweest met het voorbereiden op
+                    mijn seminar voor morgen.
+
+                </p>
+                <div class="tags">
+                    <span>administratie</span>
+                    <span>devblog</span>
+                </div>
+                <p class="status">o afgerond</p>
             </article>
 
         </section>
