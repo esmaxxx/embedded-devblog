@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk 11| Pan-tilt servo's aansturen</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">← Terug naar bewijsstukken</a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/bewijsstuk-XX</p>
+
+        <h1>Pan-tilt <span>servo's</span></h1>
+
+        <p class="intro">
+            Bewijsstuk XX — ik heb een pan-tilt-mechanisme voor de camera van de blimp
+            aangestuurd met een ESP32 en drie functies gemaakt die mijn klasgenoot
+            kan koppelen aan zijn endpoints.
+        </p>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+            <p>
+                De camera van het project Eye in the Sky moet kunnen kantelen (tilt) en
+                draaien (pan). Een klasgenoot bouwt de endpoints (webadressen waarmee de
+                servo's via wifi worden aangestuurd). Mijn taak was de servo-code daaronder:
+                drie functies die hij kan aanroepen.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Functie</th>
+                            <th>Doel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>movePan(degrees)</code></td>
+                            <td>Camera horizontaal draaien</td>
+                        </tr>
+                        <tr>
+                            <td><code>moveTilt(degrees)</code></td>
+                            <td>Camera verticaal kantelen</td>
+                        </tr>
+                        <tr>
+                            <td><code>getCurrentServoState()</code></td>
+                            <td>Huidige stand opvragen</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Gebruikte onderdelen</h2>
+            <ul class="content-list">
+                <li>ESP32</li>
+                <li>Tilt-servo (positional servo, met een instelbare hoek)</li>
+                <li>Pan-servo (continuous servo, met een instelbare snelheid en richting)</li>
+                <li>Jumperkabels</li>
+                <li>USB-kabel</li>
+                <li>Mac met VS Code en de Terminal</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Aansluiting</h2>
+            <ul class="content-list">
+                <li>De pan-servo is aangesloten op GPIO 18.</li>
+                <li>De tilt-servo is aangesloten op GPIO 19.</li>
+            </ul>
+
+            <pre><code>GPIO 18 → pan-servo (signaal)
+GPIO 19 → tilt-servo (signaal)</code></pre>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Foto van de opstelling</h2>
+            <img class="evidence-image" src="../assets/images/foto-pan-tilt.jpg"
+                alt="Pan-tilt-opstelling met twee servo's aangesloten op de ESP32">
+            <p class="image-caption">
+                Figuur 1. De pan-servo en tilt-servo zijn aangesloten op de ESP32.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Stap 1: tilt-servo aansturen</h2>
+            <p>
+                Ik begon met de tilt-servo, omdat een positional servo het eenvoudigst is.
+                Met <code>write(hoek)</code> gaat de servo naar een hoek tussen 0 en 180 graden.
+            </p>
+
+            <pre><code>[PLAK HIER CODE: uit de sketch de functie setTiltAngle() en de regel waar tiltServo.attach(...) staat in initServos()]</code></pre>
+
+            <p>
+                Uitleg: [schrijf in 1 tot 2 zinnen in je eigen woorden wat deze code doet]
+            </p>
+
+            <p>
+                Resultaat: de tilt-servo ging naar de opgegeven hoek. In een eerste test gaf
+                de status <code>tilt_angle: 120</code> terug nadat ik de hoek 120 had gestuurd.
+            </p>
+
+            <img class="evidence-image" src="../assets/images/screenshot-tilt-test.png"
+                alt="Terminal met de uitvoer van de eerste tilt-test">
+            <p class="image-caption">
+                Figuur 2. Eerste test van de tilt-servo.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Stap 2: pan-servo aansturen</h2>
+            <p>
+                De pan-servo is een continuous servo. Die kent geen hoek, alleen een snelheid
+                en een richting. Bij een pulsbreedte van 1500 µs staat hij stil. Eronder
+                draait hij de ene kant op en erboven de andere kant. Zeer lage snelheden gaven
+                geen beweging, dus heb ik een minimumsnelheid ingebouwd.
+            </p>
+
+            <pre><code>[PLAK HIER CODE: uit de sketch de functie setPanSpeed() en de constanten PAN_STOP_US, PAN_RANGE_US en PAN_MIN_SPEED]</code></pre>
+
+            <p>
+                Uitleg: [schrijf in je eigen woorden hoe de snelheid wordt omgerekend naar een pulsbreedte]
+            </p>
+
+            <p>
+                Resultaat: bij snelheid 40 draaide de pan-servo en bij snelheid 0 stond hij stil.
+                In de status zag ik <code>pan_speed: 40</code> tijdens het draaien en
+                <code>pan_speed: 0</code> na het stoppen.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Stap 3: testen met commando's</h2>
+            <p>
+                Om de servo's zonder wifi of camera te testen, stuurde ik korte tekstcommando's
+                naar de ESP32. De ESP32 leest ze in en geeft een antwoord terug.
+            </p>
+
+            <pre><code>[PLAK HIER CODE: uit de sketch het stuk in loop() dat de commando's inleest en verwerkt (Serial.readStringUntil en de if-regels)]</code></pre>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Stap 4: Python-script</h2>
+            <p>
+                Ik schreef een Python-script dat dezelfde commando's via de USB-kabel stuurt,
+                met de bibliotheek <code>pyserial</code>.
+            </p>
+
+            <pre><code>[PLAK HIER CODE: uit PanTilt_servo.py de functie die de poort zoekt]</code></pre>
+
+            <pre><code>[PLAK HIER CODE: uit PanTilt_servo.py de functie send()]</code></pre>
+
+            <p>
+                Uitleg: [schrijf in je eigen woorden wat de twee functies doen]
+            </p>
+
+            <h3>Problemen en oplossingen</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Probleem</th>
+                            <th>Oorzaak</th>
+                            <th>Oplossing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>No such file or directory: '/dev/cu.usbserial-110'</code></td>
+                            <td>De poortnaam klopte niet</td>
+                            <td>Echte naam opzoeken met <code>ls /dev/cu.usb*</code> en de poort laten zoeken door
+                                Python</td>
+                        </tr>
+                        <tr>
+                            <td><code>command not found: s</code></td>
+                            <td>Ik typte de commando's in de Terminal</td>
+                            <td>Commando's in <code>send(...)</code> in het script zetten en het script draaien met
+                                <code>python3</code></td>
+                        </tr>
+                        <tr>
+                            <td>Geen reactie van de ESP32</td>
+                            <td>Er stond nog oude code op de ESP32</td>
+                            <td>Nieuwe sketch uploaden en de veldnaam <code>tilt_position</code> controleren</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <img class="evidence-image" src="../assets/images/screenshot-foutmelding.png"
+                alt="Terminal met de foutmelding command not found">
+            <p class="image-caption">
+                Figuur 3. Foutmelding doordat ik de commando's in de Terminal typte.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Stap 5: de drie functies bouwen</h2>
+            <p>
+                Mijn klasgenoot heeft drie functies nodig. Ik heb ze zo ontworpen dat hij ze
+                direct kan aanroepen vanuit zijn endpoints.
+            </p>
+
+            <h3>moveTilt(degrees)</h3>
+            <p>
+                De functie is relatief: hij telt <code>degrees</code> op bij de huidige stand.
+                Valt de nieuwe stand buiten 0 tot 180, dan beweegt de servo niet en geeft de
+                functie <code>false</code> terug.
+            </p>
+
+            <pre><code>[PLAK HIER CODE: uit de sketch de functie moveTilt() en de constanten TILT_MIN en TILT_MAX]</code></pre>
+
+            <h3>movePan(degrees)</h3>
+            <p>
+                Een continuous servo heeft geen feedback. Daarom zet ik hem aan op een vaste
+                snelheid en stop ik hem na een berekende tijd. Positief is links en negatief
+                is rechts. De functie blokkeert niet: ik gebruik <code>millis()</code> in plaats
+                van <code>delay()</code>, zodat de ESP32 ook andere taken kan blijven doen.
+            </p>
+
+            <pre><code>[PLAK HIER CODE: uit de sketch de functie movePan() en de constanten PAN_MOVE_SPEED en PAN_DEG_PER_SEC]</code></pre>
+
+            <pre><code>[PLAK HIER CODE: uit de sketch de functie updatePan()]</code></pre>
+
+            <p>
+                Uitleg: [schrijf in je eigen woorden waarom ik millis() gebruik in plaats van delay(), en wat
+                updatePan() doet]
+            </p>
+
+            <h3>getCurrentServoState()</h3>
+            <p>
+                Deze functie geeft een <code>struct</code> terug met <code>currentPanSpeed</code>
+                en <code>currentTiltPosition</code>.
+            </p>
+
+            <pre><code>[PLAK HIER CODE: uit de sketch de struct ServoState en de functie getCurrentServoState()]</code></pre>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Testresultaten</h2>
+
+            <pre><code>[PLAK HIER CODE: uit PanTilt_servo.py de send(...)-regels die je voor deze test gebruikte]</code></pre>
+
+            <pre><code>{"pan_speed":0,"tilt_position":90}
+Tilt OK
+Pan OK
+{"pan_speed":0,"tilt_position":70}
+Tilt geweigerd (buiten bereik)</code></pre>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Commando</th>
+                            <th>Antwoord</th>
+                            <th>Betekenis</th>
+                            <th>Resultaat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>s</code></td>
+                            <td><code>{"pan_speed":0,"tilt_position":90}</code></td>
+                            <td>Beginstand: pan stil, tilt in het midden</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td><code>mt-20</code></td>
+                            <td><code>Tilt OK</code></td>
+                            <td>90 − 20 = 70, binnen 0 tot 180</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td><code>mp90</code></td>
+                            <td><code>Pan OK</code></td>
+                            <td>Pan start en stopt zelf na de berekende tijd</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td><code>s</code></td>
+                            <td><code>{"pan_speed":0,"tilt_position":70}</code></td>
+                            <td>Pan klaar, tilt staat op 70</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                        <tr>
+                            <td><code>mt200</code></td>
+                            <td><code>Tilt geweigerd (buiten bereik)</code></td>
+                            <td>70 + 200 = 270, boven 180, dus de servo beweegt niet</td>
+                            <td>Geslaagd</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <img class="evidence-image" src="../assets/images/screenshot-testresultaat.png"
+                alt="Terminal met de uitvoer van de vijf testcommando's">
+            <p class="image-caption">
+                Figuur 4. Uitvoer van de testcommando's in de Terminal.
+            </p>
+
+            <p>
+                Extra waarneming: in een volgende run begon tilt op 70 in plaats van 90. De ESP32
+                had de stand onthouden omdat hij niet was gereset. <code>mt-20</code> bracht hem
+                toen naar 50. Dat klopt met de relatieve werking van <code>moveTilt()</code>.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Nog open: pan kalibreren</h2>
+            <p>
+                De waarde <code>PAN_DEG_PER_SEC</code> staat nu op 90, maar dat is een schatting.
+                Bij een test zag ik <code>pan_speed: 40</code> direct na <code>mp90</code>. Pan
+                draaide toen nog, dus de beweging duurde langer dan het script wachtte. Ik moet
+                meten hoeveel graden de servo echt draait.
+            </p>
+
+            <ul class="content-list">
+                <li>Stuur <code>mp360</code> en markeer de beginstand met tape.</li>
+                <li>Meet hoeveel graden de servo echt draait.</li>
+                <li>Bereken: nieuw = oud × (werkelijk gedraaid / gevraagd).</li>
+                <li>Pas de waarde aan, upload opnieuw en herhaal tot een hele draai klopt.</li>
+            </ul>
+
+            <pre><code>[PLAK HIER CODE: de regel met je nieuwe PAN_DEG_PER_SEC, zodra je die hebt gemeten]</code></pre>
+
+            <p>
+                Gemeten waarde: [invullen na de kalibratie]
+            </p>
+
+            <p>
+                Beperking: pan werkt zonder feedback. De stand is een berekening op basis van
+                tijd en kan na veel bewegingen afwijken.
+            </p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Overdracht aan mijn klasgenoot</h2>
+            <ul class="content-list">
+                <li>Hij roept <code>initServos()</code> aan in <code>setup()</code>.</li>
+                <li>Hij roept <code>updatePan()</code> aan in elke <code>loop()</code>.</li>
+                <li>Daarna roept hij <code>movePan()</code>, <code>moveTilt()</code> en
+                    <code>getCurrentServoState()</code> aan vanuit zijn endpoints.</li>
+                <li>Afspraken: tilt is relatief, positief pan is links en de velden heten <code>currentPanSpeed</code>
+                    en <code>currentTiltPosition</code>.</li>
+                <li>Open punten: kalibratie van pan, pinnen controleren tegen de camerapinnen en de tilt-grenzen
+                    aanpassen als de camera erop zit.</li>
+            </ul>
+
+            <pre><code>[PLAK HIER CODE: een kort voorbeeld van setup() en loop() met initServos() en updatePan()]</code></pre>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat heb ik geleerd?</h3>
+            <p>
+                Ik heb geleerd dat een positional servo een hoek krijgt en een continuous servo
+                een snelheid. Graden bij een continuous servo zijn dus een tijdsberekening.
+                Ook heb ik geleerd dat <code>millis()</code> beter is dan <code>delay()</code>
+                als de ESP32 meerdere dingen tegelijk moet doen, en hoe Python via
+                <code>pyserial</code> met een microcontroller praat.
+            </p>
+
+            <h3>Hoe heb ik getest?</h3>
+            <p>
+                Ik heb de servo's eerst met losse commando's getest en daarna met een Python-script
+                de nieuwe functies. Ik controleerde de antwoorden van de ESP32 en bekeek of de
+                servo's echt bewogen, ook bij een ongeldige waarde.
+            </p>
+
+            <h3>Wat ging moeilijk?</h3>
+            <p>
+                Ik typte in het begin commando's in de Terminal in plaats van in het script,
+                en de poortnaam van de ESP32 veranderde steeds.
+            </p>
+
+            <h3>Volgende stap</h3>
+            <p>
+                Ik ga pan kalibreren, de tilt-grenzen aanpassen op de echte opstelling en samen
+                met mijn klasgenoot de functies koppelen aan de endpoints en de camera.
+            </p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>
