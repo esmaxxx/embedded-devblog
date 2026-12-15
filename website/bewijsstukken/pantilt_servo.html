@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bewijsstuk 11| Pan-tilt servo's aansturen</title>
+    <title>Bewijsstuk 11 | Pan-tilt servo's aansturen</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 
@@ -27,12 +27,12 @@
     <main class="container page-content evidence-page">
         <a class="back-link" href="../bewijsstukken.html">← Terug naar bewijsstukken</a>
 
-        <p class="terminal-path">&gt;_ ~/bewijsstukken/bewijsstuk-XX</p>
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/bewijsstuk-11</p>
 
         <h1>Pan-tilt <span>servo's</span></h1>
 
         <p class="intro">
-            Bewijsstuk XX — ik heb een pan-tilt-mechanisme voor de camera van de blimp
+            Bewijsstuk 11 — ik heb een pan-tilt-mechanisme voor de camera van de blimp
             aangestuurd met een ESP32 en drie functies gemaakt die mijn klasgenoot
             kan koppelen aan zijn endpoints.
         </p>
@@ -76,11 +76,13 @@
             <h2><span>#</span> Gebruikte onderdelen</h2>
             <ul class="content-list">
                 <li>ESP32</li>
+                <li>Breadboard (je steekt er draden en onderdelen in zonder solderen)</li>
                 <li>Tilt-servo (positional servo, met een instelbare hoek)</li>
                 <li>Pan-servo (continuous servo, met een instelbare snelheid en richting)</li>
                 <li>Jumperkabels</li>
                 <li>USB-kabel</li>
                 <li>Mac met VS Code en de Terminal</li>
+                <li>ESP32Servo-bibliotheek (code waarmee de ESP32 servo's kan aansturen)</li>
             </ul>
         </section>
 
@@ -89,6 +91,7 @@
             <ul class="content-list">
                 <li>De pan-servo is aangesloten op GPIO 18.</li>
                 <li>De tilt-servo is aangesloten op GPIO 19.</li>
+                <li>Voeding en GND van de servo's: [invullen: waar de servo's hun 5 V en GND vandaan halen]</li>
             </ul>
 
             <pre><code>GPIO 18 → pan-servo (signaal)
@@ -96,11 +99,25 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
         </section>
 
         <section class="evidence-section">
-            <h2><span>#</span> Foto van de opstelling</h2>
-            <img class="evidence-image" src="../assets/images/foto-pan-tilt.jpg"
-                alt="Pan-tilt-opstelling met twee servo's aangesloten op de ESP32">
+            <h2><span>#</span> Foto's van de opstelling</h2>
+
+            <img class="evidence-image" src="../assets/images/foto-pan-tilt-overzicht.jpg"
+                alt="ESP32 en twee servo's op een breadboard, met de ESP32 via een USB-kabel verbonden met een Mac">
             <p class="image-caption">
-                Figuur 1. De pan-servo en tilt-servo zijn aangesloten op de ESP32.
+                Figuur 1. Overzicht van de opstelling: de ESP32 en de servo's op het breadboard, met de ESP32 via
+                USB verbonden met mijn Mac.
+            </p>
+
+            <img class="evidence-image" src="../assets/images/foto-pan-tilt-esp32-servo.jpg"
+                alt="Breadboard met veel jumperkabels, een servo in mijn hand en de ESP32 rechts">
+            <p class="image-caption">
+                Figuur 2. De servo wordt met jumperkabels op het breadboard en de ESP32 aangesloten.
+            </p>
+
+            <img class="evidence-image" src="../assets/images/foto-pan-tilt-breadboard-detail.jpg"
+                alt="Close-up van het breadboard met een oranje, witte en gele jumperkabel">
+            <p class="image-caption">
+                Figuur 3. Detail van een aansluiting op het breadboard.
             </p>
         </section>
 
@@ -111,10 +128,30 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
                 Met <code>write(hoek)</code> gaat de servo naar een hoek tussen 0 en 180 graden.
             </p>
 
-            <pre><code>[PLAK HIER CODE: uit de sketch de functie setTiltAngle() en de regel waar tiltServo.attach(...) staat in initServos()]</code></pre>
+            <pre><code>const int TILT_PIN = 19;
+
+void setTiltAngle(int angle)
+{
+    angle = constrain(angle, TILT_MIN, TILT_MAX);
+    tiltServo.write(angle);
+    currentTiltPosition = angle;
+}
+
+void initServos()
+{
+    panServo.attach(PAN_PIN, 1000, 2000);
+    tiltServo.attach(TILT_PIN, 500, 2400);
+    setPanSpeed(0);
+    setTiltAngle(90);
+}</code></pre>
 
             <p>
-                Uitleg: [schrijf in 1 tot 2 zinnen in je eigen woorden wat deze code doet]
+                Uitleg: met <code>attach()</code> koppel ik de tilt-servo aan GPIO 19. De getallen
+                500 en 2400 zijn de kortste en langste pulsbreedte (lengte van het signaal in
+                microseconden) voor de servo. De functie <code>setTiltAngle()</code> beperkt de hoek
+                eerst met <code>constrain()</code> tot <code>TILT_MIN</code> en <code>TILT_MAX</code>,
+                stuurt hem dan naar de servo en onthoudt de stand. Bij het opstarten zet
+                <code>initServos()</code> de tilt-servo op 90 graden.
             </p>
 
             <p>
@@ -125,7 +162,7 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
             <img class="evidence-image" src="../assets/images/screenshot-tilt-test.png"
                 alt="Terminal met de uitvoer van de eerste tilt-test">
             <p class="image-caption">
-                Figuur 2. Eerste test van de tilt-servo.
+                Figuur 4. Eerste test van de tilt-servo.
             </p>
         </section>
 
@@ -138,10 +175,29 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
                 geen beweging, dus heb ik een minimumsnelheid ingebouwd.
             </p>
 
-            <pre><code>[PLAK HIER CODE: uit de sketch de functie setPanSpeed() en de constanten PAN_STOP_US, PAN_RANGE_US en PAN_MIN_SPEED]</code></pre>
+            <pre><code>const int PAN_STOP_US = 1500;
+const int PAN_RANGE_US = 300;
+const int PAN_MIN_SPEED = 25;
+
+void setPanSpeed(int speed)
+{
+    speed = constrain(speed, -100, 100);
+    int applied = speed;
+    if (speed &gt; 0 &amp;&amp; speed &lt; PAN_MIN_SPEED)
+        applied = PAN_MIN_SPEED;
+    if (speed &lt; 0 &amp;&amp; speed &gt; -PAN_MIN_SPEED)
+        applied = -PAN_MIN_SPEED;
+    panServo.writeMicroseconds(PAN_STOP_US + (applied * PAN_RANGE_US) / 100);
+    currentPanSpeed = speed;
+}</code></pre>
 
             <p>
-                Uitleg: [schrijf in je eigen woorden hoe de snelheid wordt omgerekend naar een pulsbreedte]
+                Uitleg: de snelheid loopt van -100 tot 100. De functie rekent die om naar een
+                pulsbreedte rond <code>PAN_STOP_US</code> (1500 µs, de stilstand). Bij snelheid 100
+                wijkt de pulsbreedte <code>PAN_RANGE_US</code> (300 µs) af, dus de pulsen liggen
+                tussen 1200 en 1800 µs. Een negatieve snelheid draait de andere kant op. Snelheden
+                tussen 1 en 24 (en -1 tot -24) gaven geen beweging. Die worden daarom verhoogd
+                naar <code>PAN_MIN_SPEED</code> (25).
             </p>
 
             <p>
@@ -158,7 +214,68 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
                 naar de ESP32. De ESP32 leest ze in en geeft een antwoord terug.
             </p>
 
-            <pre><code>[PLAK HIER CODE: uit de sketch het stuk in loop() dat de commando's inleest en verwerkt (Serial.readStringUntil en de if-regels)]</code></pre>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Commando</th>
+                            <th>Betekenis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>s</code></td>
+                            <td>Huidige stand opvragen</td>
+                        </tr>
+                        <tr>
+                            <td><code>mt&lt;graden&gt;</code></td>
+                            <td>Tilt bewegen, bijvoorbeeld <code>mt-20</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>mp&lt;graden&gt;</code></td>
+                            <td>Pan bewegen, bijvoorbeeld <code>mp90</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <pre><code>void loop()
+{
+    updatePan();
+
+    if (!Serial.available())
+        return;
+    String input = Serial.readStringUntil('\n');
+    input.trim();
+
+    if (input == "s")
+    {
+        Serial.println(stateToJson(getCurrentServoState()));
+        return;
+    }
+    if (input.length() &lt; 3)
+        return;
+
+    int value = input.substring(2).toInt();
+    if (input.startsWith("mp"))
+    {
+        Serial.println(movePan(value) ? "Pan OK" : "Pan geweigerd");
+    }
+    else if (input.startsWith("mt"))
+    {
+        Serial.println(moveTilt(value) ? "Tilt OK" : "Tilt geweigerd (buiten bereik)");
+    }
+}</code></pre>
+
+            <p>
+                Uitleg: <code>loop()</code> roept eerst <code>updatePan()</code> aan, zodat de
+                pan-servo op tijd stopt. Daarna leest hij een regel tekst van de USB-kabel en
+                haalt de spaties en het regeleinde weg met <code>trim()</code>. Bij <code>s</code>
+                stuurt hij de stand terug als JSON (een tekstformaat met namen en waarden). Voor
+                <code>mp</code> en <code>mt</code> leest hij het getal na de eerste twee tekens met
+                <code>toInt()</code> en roept hij <code>movePan()</code> of <code>moveTilt()</code>
+                aan. Een commando korter dan drie tekens wordt genegeerd.
+            </p>
         </section>
 
         <section class="evidence-section">
@@ -168,12 +285,27 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
                 met de bibliotheek <code>pyserial</code>.
             </p>
 
-            <pre><code>[PLAK HIER CODE: uit PanTilt_servo.py de functie die de poort zoekt]</code></pre>
+            <pre><code>import serial
+import time
 
-            <pre><code>[PLAK HIER CODE: uit PanTilt_servo.py de functie send()]</code></pre>
+# Poort uit de Serial Monitor
+esp = serial.Serial("/dev/cu.usbserial-10", 115200, timeout=1)
+time.sleep(2)  # de ESP32 herstart bij het openen van de poort</code></pre>
+
+            <pre><code>def send(command):
+    esp.write((command + "\n").encode())
+    time.sleep(0.2)
+    while esp.in_waiting:
+        print(esp.readline().decode().strip())</code></pre>
 
             <p>
-                Uitleg: [schrijf in je eigen woorden wat de twee functies doen]
+                Uitleg: <code>serial.Serial()</code> opent de USB-poort met snelheid 115200
+                (dezelfde als <code>Serial.begin(115200)</code> in de sketch). Met
+                <code>timeout=1</code> wacht het script maximaal 1 seconde op een antwoord. De
+                ESP32 herstart als de poort opent, daarom wacht het script 2 seconden. De functie
+                <code>send()</code> plakt een regeleinde (<code>\n</code>) achter het commando,
+                omdat de sketch leest tot dat teken. Daarna zet hij de tekst om naar bytes, wacht
+                0,2 seconde en print elk antwoord dat de ESP32 terugstuurt.
             </p>
 
             <h3>Problemen en oplossingen</h3>
@@ -189,15 +321,16 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
                     <tbody>
                         <tr>
                             <td><code>No such file or directory: '/dev/cu.usbserial-110'</code></td>
-                            <td>De poortnaam klopte niet</td>
-                            <td>Echte naam opzoeken met <code>ls /dev/cu.usb*</code> en de poort laten zoeken door
-                                Python</td>
+                            <td>De poortnaam in het script klopte niet</td>
+                            <td>Echte naam opzoeken in de Serial Monitor of met <code>ls /dev/cu.usb*</code> en die
+                                in het script zetten (<code>/dev/cu.usbserial-10</code>)</td>
                         </tr>
                         <tr>
                             <td><code>command not found: s</code></td>
                             <td>Ik typte de commando's in de Terminal</td>
                             <td>Commando's in <code>send(...)</code> in het script zetten en het script draaien met
-                                <code>python3</code></td>
+                                <code>python3</code>
+                            </td>
                         </tr>
                         <tr>
                             <td>Geen reactie van de ESP32</td>
@@ -211,7 +344,7 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
             <img class="evidence-image" src="../assets/images/screenshot-foutmelding.png"
                 alt="Terminal met de foutmelding command not found">
             <p class="image-caption">
-                Figuur 3. Foutmelding doordat ik de commando's in de Terminal typte.
+                Figuur 5. Foutmelding doordat ik de commando's in de Terminal typte.
             </p>
         </section>
 
@@ -229,7 +362,19 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
                 functie <code>false</code> terug.
             </p>
 
-            <pre><code>[PLAK HIER CODE: uit de sketch de functie moveTilt() en de constanten TILT_MIN en TILT_MAX]</code></pre>
+            <pre><code>const int TILT_MIN = 0; // later aanpassen als de camera erop zit
+const int TILT_MAX = 180;
+
+// Relatief: telt degrees op bij de huidige stand.
+// Geeft false (en beweegt niet) als de nieuwe stand buiten TILT_MIN..TILT_MAX valt.
+bool moveTilt(int degrees)
+{
+    int target = currentTiltPosition + degrees;
+    if (target &lt; TILT_MIN || target &gt; TILT_MAX)
+        return false;
+    setTiltAngle(target);
+    return true;
+}</code></pre>
 
             <h3>movePan(degrees)</h3>
             <p>
@@ -237,30 +382,76 @@ GPIO 19 → tilt-servo (signaal)</code></pre>
                 snelheid en stop ik hem na een berekende tijd. Positief is links en negatief
                 is rechts. De functie blokkeert niet: ik gebruik <code>millis()</code> in plaats
                 van <code>delay()</code>, zodat de ESP32 ook andere taken kan blijven doen.
+                Is <code>degrees</code> 0 of draait de pan-servo al, dan geeft de functie
+                <code>false</code> terug en gebeurt er niets.
             </p>
 
-            <pre><code>[PLAK HIER CODE: uit de sketch de functie movePan() en de constanten PAN_MOVE_SPEED en PAN_DEG_PER_SEC]</code></pre>
+            <pre><code>const int PAN_MOVE_SPEED = 40; // vaste snelheid voor movePan()
+float PAN_DEG_PER_SEC = 90.0;  // KALIBREREN: graden per seconde bij snelheid 40
 
-            <pre><code>[PLAK HIER CODE: uit de sketch de functie updatePan()]</code></pre>
+// Positief = links, negatief = rechts.
+// Geeft false als degrees 0 is of er al een pan-beweging bezig is.
+bool movePan(int degrees)
+{
+    if (degrees == 0 || panMoving)
+        return false;
+    unsigned long durationMs = (unsigned long)(abs(degrees) / PAN_DEG_PER_SEC * 1000.0);
+    setPanSpeed(degrees &gt; 0 ? PAN_MOVE_SPEED : -PAN_MOVE_SPEED);
+    panStopAt = millis() + durationMs;
+    panMoving = true;
+    return true;
+}</code></pre>
+
+            <pre><code>// Aanroepen in elke loop(): stopt pan als de tijd om is
+void updatePan()
+{
+    if (panMoving &amp;&amp; (long)(millis() - panStopAt) &gt;= 0)
+    {
+        setPanSpeed(0);
+        panMoving = false;
+    }
+}</code></pre>
 
             <p>
-                Uitleg: [schrijf in je eigen woorden waarom ik millis() gebruik in plaats van delay(), en wat
-                updatePan() doet]
+                Uitleg: <code>delay()</code> laat de hele ESP32 wachten, waardoor hij in die tijd
+                niets anders kan doen. Met <code>millis()</code> (de tijd in milliseconden sinds het
+                opstarten) rekent <code>movePan()</code> uit hoe lang de servo moet draaien:
+                graden gedeeld door <code>PAN_DEG_PER_SEC</code>, keer 1000. Bij 90 graden is dat
+                1000 ms. De functie onthoudt het stoptijdstip in <code>panStopAt</code> en gaat
+                direct verder. <code>updatePan()</code> loopt in elke <code>loop()</code> mee,
+                kijkt of dat tijdstip is bereikt en zet de servo dan stil.
             </p>
 
             <h3>getCurrentServoState()</h3>
             <p>
-                Deze functie geeft een <code>struct</code> terug met <code>currentPanSpeed</code>
-                en <code>currentTiltPosition</code>.
+                Deze functie geeft een <code>struct</code> (een groepje waarden bij elkaar) terug
+                met <code>currentPanSpeed</code> en <code>currentTiltPosition</code>.
             </p>
 
-            <pre><code>[PLAK HIER CODE: uit de sketch de struct ServoState en de functie getCurrentServoState()]</code></pre>
+            <pre><code>struct ServoState
+{
+    int currentPanSpeed;
+    int currentTiltPosition;
+};
+
+ServoState getCurrentServoState()
+{
+    ServoState state;
+    state.currentPanSpeed = currentPanSpeed;
+    state.currentTiltPosition = currentTiltPosition;
+    return state;
+}</code></pre>
         </section>
 
         <section class="evidence-section">
             <h2><span>#</span> Testresultaten</h2>
 
-            <pre><code>[PLAK HIER CODE: uit PanTilt_servo.py de send(...)-regels die je voor deze test gebruikte]</code></pre>
+            <pre><code>send("s")        # status: tilt_position staat op 90
+send("mt-20")    # tilt 20 graden omlaag
+send("mp90")     # pan 90 graden
+time.sleep(2)    # wacht tot pan klaar is
+send("s")        # status: pan_speed weer 0, tilt_position 70
+send("mt200")    # moet geweigerd worden</code></pre>
 
             <pre><code>{"pan_speed":0,"tilt_position":90}
 Tilt OK
@@ -316,7 +507,7 @@ Tilt geweigerd (buiten bereik)</code></pre>
             <img class="evidence-image" src="../assets/images/screenshot-testresultaat.png"
                 alt="Terminal met de uitvoer van de vijf testcommando's">
             <p class="image-caption">
-                Figuur 4. Uitvoer van de testcommando's in de Terminal.
+                Figuur 6. Uitvoer van de testcommando's in de Terminal.
             </p>
 
             <p>
@@ -342,6 +533,10 @@ Tilt geweigerd (buiten bereik)</code></pre>
                 <li>Pas de waarde aan, upload opnieuw en herhaal tot een hele draai klopt.</li>
             </ul>
 
+            <pre><code>send("mp360")    # pan 360 graden (tijd: 360 / PAN_DEG_PER_SEC seconden)
+time.sleep(6)    # wacht ruim tot pan klaar is
+send("s")        # pan_speed moet weer 0 zijn</code></pre>
+
             <pre><code>[PLAK HIER CODE: de regel met je nieuwe PAN_DEG_PER_SEC, zodra je die hebt gemeten]</code></pre>
 
             <p>
@@ -360,14 +555,28 @@ Tilt geweigerd (buiten bereik)</code></pre>
                 <li>Hij roept <code>initServos()</code> aan in <code>setup()</code>.</li>
                 <li>Hij roept <code>updatePan()</code> aan in elke <code>loop()</code>.</li>
                 <li>Daarna roept hij <code>movePan()</code>, <code>moveTilt()</code> en
-                    <code>getCurrentServoState()</code> aan vanuit zijn endpoints.</li>
+                    <code>getCurrentServoState()</code> aan vanuit zijn endpoints.
+                </li>
                 <li>Afspraken: tilt is relatief, positief pan is links en de velden heten <code>currentPanSpeed</code>
                     en <code>currentTiltPosition</code>.</li>
+                <li>Hij hoeft <code>stateToJson()</code> en de commando's in <code>loop()</code> niet te
+                    gebruiken; die zijn alleen om te testen.</li>
                 <li>Open punten: kalibratie van pan, pinnen controleren tegen de camerapinnen en de tilt-grenzen
                     aanpassen als de camera erop zit.</li>
             </ul>
 
-            <pre><code>[PLAK HIER CODE: een kort voorbeeld van setup() en loop() met initServos() en updatePan()]</code></pre>
+            <p>Voorbeeld van het gebruik:</p>
+
+            <pre><code>void setup()
+{
+    initServos();
+}
+
+void loop()
+{
+    updatePan();
+    // hier roepen de endpoints movePan(), moveTilt() en getCurrentServoState() aan
+}</code></pre>
         </section>
 
         <section class="evidence-section reflection">
@@ -392,7 +601,7 @@ Tilt geweigerd (buiten bereik)</code></pre>
             <h3>Wat ging moeilijk?</h3>
             <p>
                 Ik typte in het begin commando's in de Terminal in plaats van in het script,
-                en de poortnaam van de ESP32 veranderde steeds.
+                en ik gebruikte eerst een verkeerde poortnaam voor de ESP32.
             </p>
 
             <h3>Volgende stap</h3>
