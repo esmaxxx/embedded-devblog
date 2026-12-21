@@ -447,3 +447,7 @@ tr:last-child td {
     height: auto;
     margin: 20px auto;
 }
+
+.evidence-image-small {
+    max-width: 300px;
+}

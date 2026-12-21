@@ -3,275 +3,376 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bewijsstuk: Digital Diary – scherm, sensoren en drukknop</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 
 <body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
 
-    <h1>Bewijsstuk: Digital Diary – scherm testen en drukknop (GP14) laten werken</h1>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
 
-    <div class="note">Onderdelen met <span class="todo">[nog aanvullen]</span> moet je zelf invullen of controleren
-        voordat je dit inlevert.</div>
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">
+            ← Terug naar bewijsstukken
+        </a>
 
-    <h2>1. Doel</h2>
-    <p>Ik wil een draagbaar spraakdagboek bouwen op een ESP32-S3-bord met rond touchscreen (1,28"). In dit bewijsstuk
-        laat ik zien dat:</p>
-    <ol>
-        <li>het bord en het scherm (LCD) werken en dat ik de juiste instellingen in de Arduino IDE (programmeeromgeving)
-            gebruik;</li>
-        <li>de sensoren en de batterijmeting op het bord werken;</li>
-        <li>mijn eigen dagboek-sketch (programma) op het scherm <strong>"opnemen"</strong> (rood) en
-            <strong>"afspelen"</strong> (groen) toont;</li>
-        <li>ik dit met een <strong>externe drukknop</strong> kan bedienen, aangesloten op GP14 (aansluitpin 14).</li>
-    </ol>
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/digital-diary-scherm-test</p>
 
-    <h3>Koppeling met mijn eisen (hoofdstuk 1 van het Digital Diary-document)</h3>
-    <table>
-        <tr>
-            <th>Eis</th>
-            <th>Wat dit bewijsstuk laat zien</th>
-        </tr>
-        <tr>
-            <td>4. Op een scherm zien wat het apparaat doet</td>
-            <td>Het scherm toont "opnemen" (rood) en "afspelen" (groen).</td>
-        </tr>
-        <tr>
-            <td>5. Bediening via knoppen of aanraking</td>
-            <td>Ik wissel de status met een knop. Het gehele "zonder computer"-gedeelte (alle functies bedienen) is hier
-                nog niet getest, omdat opnemen en afspelen nog volgen.</td>
-        </tr>
-    </table>
-    <p>Opnemen, opslaan en echt geluid afspelen heb ik hier <strong>niet</strong> getest. Dat volgt in latere
-        bewijsstukken.</p>
+        <h1>Digital Diary – scherm testen en <span>drukknop (GP14)</span> laten werken</h1>
 
-    <h2>2. Onderdelen en instellingen</h2>
-    <table>
-        <tr>
-            <th>Onderdeel</th>
-            <th>Gebruik</th>
-        </tr>
-        <tr>
-            <td>ESP32-S3 rond touchscreenbord (1,28")</td>
-            <td>Verwerking en scherm</td>
-        </tr>
-        <tr>
-            <td>Breadboard (experimenteerbord)</td>
-            <td>Knop aansluiten</td>
-        </tr>
-        <tr>
-            <td>Drukknop met 4 pootjes</td>
-            <td>Wisselen tussen opnemen en afspelen</td>
-        </tr>
-        <tr>
-            <td>2 jumperdraden (verbindingsdraadjes)</td>
-            <td>Knop verbinden met het bord</td>
-        </tr>
-        <tr>
-            <td>Mac met Arduino IDE</td>
-            <td>Programmeren en Serial Monitor (uitleesvenster)</td>
-        </tr>
-    </table>
 
-    <h3>Instellingen in de Arduino IDE (Tools-menu)</h3>
-    <table>
-        <tr>
-            <th>Instelling</th>
-            <th>Waarde</th>
-        </tr>
-        <tr>
-            <td>Board</td>
-            <td>ESP32S3 Dev Module</td>
-        </tr>
-        <tr>
-            <td>Flash Size (geheugen voor het programma)</td>
-            <td>16MB (128Mb)</td>
-        </tr>
-        <tr>
-            <td>PSRAM (extra werkgeheugen)</td>
-            <td>QSPI PSRAM</td>
-        </tr>
-        <tr>
-            <td>USB CDC On Boot</td>
-            <td>Disabled</td>
-        </tr>
-        <tr>
-            <td>Partition Scheme</td>
-            <td>Default 4MB with spiffs</td>
-        </tr>
-    </table>
-    <div class="photo">Foto 1: screenshot van de instellingen in het Tools-menu</div>
 
-    <h2>3. Aanpak en uitvoering</h2>
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
 
-    <h3>Stap 1 – Scherm en chip testen</h3>
-    <p>Ik testte eerst of het LCD-scherm werkt en las de chip-informatie (chip-ID) uit. In de Arduino IDE kreeg ik
-        uitvoer terug. Dat liet zien dat het bord werkte.</p>
-    <p><span class="todo">[nog aanvullen: welke chip-informatie je precies zag]</span></p>
+            <p>Ik wil een draagbaar spraakdagboek bouwen op een ESP32-S3-bord met rond touchscreen (1,28"). In dit
+                bewijsstuk laat ik zien dat:</p>
 
-    <h3>Stap 2 – Sensoren en batterij testen (Waveshare-testscript)</h3>
-    <p>Ik liet een testscript van Waveshare (de fabrikant van het bord) draaien om de sensoren, de batterij en de
-        spanning te zien.</p>
-    <ul>
-        <li><strong>Eerste poging:</strong> het testscript werkte niet.</li>
-        <li><strong>Oplossing:</strong> ik vond in de documentatie van Waveshare een schema (aansluitingen van het bord)
-            en gebruikte dat. Daarna paste ik de instellingen aan.</li>
-        <li><strong>Resultaat:</strong> het scherm toonde de metingen uit de tabel hieronder.</li>
-    </ul>
-    <div class="photo">Foto 2: scherm met ACC-, GYR- en BAT-waarden</div>
-    <table>
-        <tr>
-            <th>Regel op het scherm</th>
-            <th>Betekenis</th>
-        </tr>
-        <tr>
-            <td><code>ACC_X / ACC_Y / ACC_Z</code></td>
-            <td>Versnelling (accelerometer): beweging en kanteling van het bord</td>
-        </tr>
-        <tr>
-            <td><code>GYR_X / GYR_Y / GYR_Z</code></td>
-            <td>Draaiing (gyroscoop)</td>
-        </tr>
-        <tr>
-            <td><code>BAT(V) = 3,36</code></td>
-            <td>Spanning die het bord meet op de batterij-ingang</td>
-        </tr>
-        <tr>
-            <td><code>LongPress Quit</code></td>
-            <td>Tekst uit de demo. Ik weet niet zeker wat hij precies doet. <span class="todo">[nog aanvullen]</span>
-            </td>
-        </tr>
-    </table>
-    <p><strong>Kantel-test:</strong> ik kantelde het scherm om de zwaartekracht te testen. Op mijn foto is ACC_Z
-        ongeveer −1004. Dat komt overeen met ongeveer 1 g (de zwaartekracht). De waarden veranderden toen ik het bord
-        kantelde.<br>
-        <span class="todo">[nog aanvullen: eenheid van de waarden en wat je zag bij een andere kanteling]</span>
-    </p>
+            <ol class="content-list">
+                <li>het bord en het scherm (LCD) werken en dat ik de juiste instellingen in de Arduino IDE
+                    (programmeeromgeving) gebruik;</li>
+                <li>de sensoren en de batterijmeting op het bord werken;</li>
+                <li>mijn eigen dagboek-sketch (programma) op het scherm <strong>"opnemen"</strong> (rood) en
+                    <strong>"afspelen"</strong> (groen) toont;
+                </li>
+                <li>ik dit met een <strong>externe drukknop</strong> kan bedienen, aangesloten op GP14 (aansluitpin
+                    14).</li>
+            </ol>
 
-    <h3>Stap 3 – Dagboek-sketch maken</h3>
-    <p>Voor het dagboek heb ik de libraries (hulpbestanden met code) van het testscript overgenomen. Daarbij maakte ik
-        een eigen <code>.ino</code>-bestand (sketch) met een dagboekscherm.</p>
-    <ul>
-        <li><strong>Eerst werkte het half.</strong></li>
-        <li><strong>Fout:</strong> ik kreeg een foutmelding en paste één regel aan in de code. <span class="todo">[nog
-                aanvullen: welke regel en wat je veranderde]</span></li>
-        <li><strong>Resultaat:</strong> met de <strong>BOOT-knop</strong> op het bord wisselde het scherm tussen
-            <strong>rood = opnemen</strong> en <strong>groen = afspelen</strong>.</li>
-    </ul>
-    <div class="photo">Foto 3: scherm rood "opnemen" en scherm groen "afspelen"</div>
+            <h3>Koppeling met mijn eisen (hoofdstuk 1 van het Digital Diary-document)</h3>
 
-    <h3>Stap 4 – Externe knop aansluiten</h3>
-    <p>De BOOT-knop zit op het bord zelf. Ik wilde een eigen knop gebruiken en haalde de pinout (overzicht van de
-        pinnen) erbij.</p>
-    <table>
-        <tr>
-            <th>Draad</th>
-            <th>Van</th>
-            <th>Naar</th>
-        </tr>
-        <tr>
-            <td>1</td>
-            <td>Bord: GP14</td>
-            <td>Breadboard <strong>a10</strong></td>
-        </tr>
-        <tr>
-            <td>2</td>
-            <td>Bord: GND (aarde, min)</td>
-            <td>Breadboard <strong>j10</strong></td>
-        </tr>
-    </table>
-    <ul>
-        <li>De draden zitten op de H1-aansluiting aan de achterkant van het bord, in de rij bij de BOOT-knop.</li>
-        <li>De knop is een knop met 4 pootjes op het breadboard.</li>
-        <li>GP14 gebruikt de ingebouwde pull-up (interne weerstand die de pin standaard hoog houdt). Daarom is er geen
-            losse weerstand nodig.</li>
-        <li>De pin is <strong>HIGH</strong> als de knop los is en <strong>LOW</strong> als hij ingedrukt is.</li>
-    </ul>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Eis</th>
+                            <th>Wat dit bewijsstuk laat zien</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>4. Op een scherm zien wat het apparaat doet</td>
+                            <td>Het scherm toont "opnemen" (rood) en "afspelen" (groen).</td>
+                        </tr>
+                        <tr>
+                            <td>5. Bediening via knoppen of aanraking</td>
+                            <td>Ik wissel de status met een knop. Het gehele "zonder computer"-gedeelte (alle functies
+                                bedienen) is hier nog niet getest, omdat opnemen en afspelen nog volgen.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-    <div class="flow">
-        <div class="box">Bord: GP14</div>
-        <div class="arrow">draad 1 →</div>
-        <div class="box">Breadboard a10</div>
-        <div class="arrow">—</div>
-        <div class="box knop">Drukknop<br>(verbindt alleen bij indrukken)</div>
-        <div class="arrow">—</div>
-        <div class="box">Breadboard j10</div>
-        <div class="arrow">← draad 2</div>
-        <div class="box">Bord: GND</div>
-    </div>
-    <div class="photo">Foto 4: de bedrading op het breadboard en op het bord</div>
+            <p>Opnemen, opslaan en echt geluid afspelen heb ik hier <strong>niet</strong> getest. Dat volgt in latere
+                bewijsstukken.</p>
+        </section>
 
-    <h3>Stap 5 – De knop werkte niet: foutzoeken</h3>
-    <p>Na het uploaden gebeurde er niets als ik op de knop drukte. De Serial Monitor bleef <strong>los – HIGH</strong>
-        tonen. Dit heb ik gedaan:</p>
-    <table>
-        <tr>
-            <th>Nr</th>
-            <th>Test</th>
-            <th>Resultaat</th>
-            <th>Conclusie</th>
-        </tr>
-        <tr>
-            <td>1</td>
-            <td>Bedrading gecontroleerd</td>
-            <td>Leek goed</td>
-            <td>Nog geen oorzaak</td>
-        </tr>
-        <tr>
-            <td>2</td>
-            <td>Knop uit het breadboard gehaald en de twee draadeinden tegen elkaar gehouden</td>
-            <td>Output veranderde naar <strong>INGEDRUKT – LOW</strong>, en het scherm wisselde</td>
-            <td>Bedrading naar het bord en de code zijn goed</td>
-        </tr>
-        <tr>
-            <td>3</td>
-            <td>Knop terug geplaatst</td>
-            <td>Werkte nog niet</td>
-            <td>Probleem zit bij de knop of het breadboard</td>
-        </tr>
-        <tr>
-            <td>4</td>
-            <td>Draad van j10 naar j15 verplaatst (diagonaal aansluiten)</td>
-            <td>Geen verschil</td>
-            <td>Het zat niet aan de plek van de draad</td>
-        </tr>
-        <tr>
-            <td>5</td>
-            <td>Test zonder knop: GP14 in a10 en GND in c10 (zelfde strip)</td>
-            <td><strong>INGEDRUKT – LOW</strong> (blijvend)</td>
-            <td>Het breadboard en de draden zijn goed</td>
-        </tr>
-        <tr>
-            <td>6</td>
-            <td>Pootjes van de knop opnieuw en stevig in het breadboard gedrukt</td>
-            <td>Knop werkt, scherm wisselt van opnemen naar afspelen</td>
-            <td><span class="ok">Oorzaak gevonden</span></td>
-        </tr>
-    </table>
+        <section class="evidence-section">
+            <h2><span>#</span> Onderdelen en instellingen</h2>
 
-    <h3>Waarom dit werkt of niet</h3>
-    <p>Op het breadboard zijn a10 t/m e10 onderling verbonden, net als f10 t/m j10. De middengleuf scheidt die twee
-        groepen. De knop verbindt de twee groepen alleen als je indrukt. Zitten de pootjes los, dan raken ze het metaal
-        in het breadboard niet en komt er geen verbinding tot stand.</p>
-    <div class="grid">kolom: 10
-        a ●── GP14-draad
-        b ·
-        c ·
-        d ·
-        e ◼ knoppootje ┐ strip a–e is verbonden
-        ──────── middengleuf (geen verbinding) ────────
-        f ◼ knoppootje ┐ strip f–j is verbonden
-        g ·
-        h ·
-        i ·
-        j ●── GND-draad</div>
-    <div class="photo">Foto 5: screenshot van de Serial Monitor met "los – HIGH" en "INGEDRUKT – LOW"</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Onderdeel</th>
+                            <th>Gebruik</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ESP32-S3 rond touchscreenbord (1,28")</td>
+                            <td>Verwerking en scherm</td>
+                        </tr>
+                        <tr>
+                            <td>Breadboard (experimenteerbord)</td>
+                            <td>Knop aansluiten</td>
+                        </tr>
+                        <tr>
+                            <td>Drukknop met 4 pootjes</td>
+                            <td>Wisselen tussen opnemen en afspelen</td>
+                        </tr>
+                        <tr>
+                            <td>2 jumperdraden (verbindingsdraadjes)</td>
+                            <td>Knop verbinden met het bord</td>
+                        </tr>
+                        <tr>
+                            <td>Mac met Arduino IDE</td>
+                            <td>Programmeren en Serial Monitor (uitleesvenster)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-    <h2>4. Code</h2>
-    <p><strong>Dagboek-sketch:</strong> <span class="todo">[plak hier je definitieve code]</span></p>
-    <p><strong>Knoptest (voorbeeld zoals ik de knop testte):</strong></p>
-    <pre><code>const int BUTTON_PIN = 14;
+            <h3>Instellingen in de Arduino IDE (Tools-menu)</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Instelling</th>
+                            <th>Waarde</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Board</td>
+                            <td>ESP32S3 Dev Module</td>
+                        </tr>
+                        <tr>
+                            <td>Flash Size (geheugen voor het programma)</td>
+                            <td>16MB (128Mb)</td>
+                        </tr>
+                        <tr>
+                            <td>PSRAM (extra werkgeheugen)</td>
+                            <td>QSPI PSRAM</td>
+                        </tr>
+                        <tr>
+                            <td>USB CDC On Boot</td>
+                            <td>Disabled</td>
+                        </tr>
+                        <tr>
+                            <td>Partition Scheme</td>
+                            <td>Default 4MB with spiffs</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Zet de screenshot in assets/images met deze naam, of pas de bestandsnaam aan -->
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-instellingen.png"
+                alt="Screenshot van de instellingen in het Tools-menu van de Arduino IDE" loading="lazy">
+
+            <p class="image-caption">Foto 1: screenshot van de instellingen in het Tools-menu</p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Aanpak en uitvoering</h2>
+
+            <h3>Stap 1 – Scherm en chip testen</h3>
+            <p>Ik testte eerst of het LCD-scherm werkt en las de chip-informatie (chip-ID) uit. In de Arduino IDE kreeg
+                ik uitvoer terug. Dat liet zien dat het bord werkte.</p>
+            <p><span class="todo">[nog aanvullen: welke chip-informatie je precies zag]</span></p>
+
+            <h3>Stap 2 – Sensoren en batterij testen (Waveshare-testscript)</h3>
+            <p>Ik liet een testscript van Waveshare (de fabrikant van het bord) draaien om de sensoren, de batterij en
+                de spanning te zien.</p>
+            <ul class="content-list">
+                <li><strong>Eerste poging:</strong> het testscript werkte niet.</li>
+                <li><strong>Oplossing:</strong> ik vond in de documentatie van Waveshare een schema (aansluitingen van
+                    het bord) en gebruikte dat. Daarna paste ik de instellingen aan.</li>
+                <li><strong>Resultaat:</strong> het scherm toonde de metingen uit de tabel hieronder.</li>
+            </ul>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-sensoren.jpg"
+                alt="Scherm met de ACC-, GYR- en BAT-waarden van het bord" loading="lazy">
+
+            <p class="image-caption">Foto 2: scherm met ACC-, GYR- en BAT-waarden</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Regel op het scherm</th>
+                            <th>Betekenis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>ACC_X / ACC_Y / ACC_Z</code></td>
+                            <td>Versnelling (accelerometer): beweging en kanteling van het bord</td>
+                        </tr>
+                        <tr>
+                            <td><code>GYR_X / GYR_Y / GYR_Z</code></td>
+                            <td>Draaiing (gyroscoop)</td>
+                        </tr>
+                        <tr>
+                            <td><code>BAT(V) = 3,36</code></td>
+                            <td>Spanning die het bord meet op de batterij-ingang</td>
+                        </tr>
+                        <tr>
+                            <td><code>LongPress Quit</code></td>
+                            <td>Tekst uit de demo. Ik weet niet zeker wat hij precies doet. <span class="todo">[nog
+                                    aanvullen]</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p><strong>Kantel-test:</strong> ik kantelde het scherm om de zwaartekracht te testen. Op mijn foto is
+                ACC_Z ongeveer −1004. Dat komt overeen met ongeveer 1 g (de zwaartekracht). De waarden veranderden toen
+                ik het bord kantelde.<br>
+                <span class="todo">[nog aanvullen: eenheid van de waarden en wat je zag bij een andere kanteling]</span>
+            </p>
+
+            <h3>Stap 3 – Dagboek-sketch maken</h3>
+            <p>Voor het dagboek heb ik de libraries (hulpbestanden met code) van het testscript overgenomen. Daarbij
+                maakte ik een eigen <code>.ino</code>-bestand (sketch) met een dagboekscherm.</p>
+            <ul class="content-list">
+                <li><strong>Eerst werkte het half.</strong></li>
+                <li><strong>Fout:</strong> ik kreeg een foutmelding en paste één regel aan in de code. <span
+                        class="todo">[nog aanvullen: welke regel en wat je veranderde]</span></li>
+                <li><strong>Resultaat:</strong> met de <strong>BOOT-knop</strong> op het bord wisselde het scherm
+                    tussen <strong>rood = opnemen</strong> en <strong>groen = afspelen</strong>.
+                </li>
+            </ul>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-opnemen.jpg"
+                alt="Het scherm in rood met de tekst opnemen" loading="lazy">
+
+            <p class="image-caption">Foto 3a: scherm rood "opnemen"</p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-afspelen.jpg"
+                alt="Het scherm in groen met de tekst afspelen" loading="lazy">
+
+            <p class="image-caption">Foto 3b: scherm groen "afspelen"</p>
+
+            <h3>Stap 4 – Externe knop aansluiten</h3>
+            <p>De BOOT-knop zit op het bord zelf. Ik wilde een eigen knop gebruiken en haalde de pinout (overzicht van
+                de pinnen) erbij.</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Draad</th>
+                            <th>Van</th>
+                            <th>Naar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Bord: GP14</td>
+                            <td>Breadboard <strong>a10</strong></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Bord: GND (aarde, min)</td>
+                            <td>Breadboard <strong>j10</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <ul class="content-list">
+                <li>De draden zitten op de H1-aansluiting aan de achterkant van het bord, in de rij bij de BOOT-knop.
+                </li>
+                <li>De knop is een knop met 4 pootjes op het breadboard.</li>
+                <li>GP14 gebruikt de ingebouwde pull-up (interne weerstand die de pin standaard hoog houdt). Daarom is
+                    er geen losse weerstand nodig.</li>
+                <li>De pin is <strong>HIGH</strong> als de knop los is en <strong>LOW</strong> als hij ingedrukt is.
+                </li>
+            </ul>
+
+            <pre><code>Bord: GP14 → draad 1 → Breadboard a10
+→ Drukknop (verbindt alleen bij indrukken)
+→ Breadboard j10 ← draad 2 ← Bord: GND</code></pre>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-knop-bedrading.jpg"
+                alt="De bedrading van de drukknop op het breadboard en op het bord" loading="lazy">
+
+            <p class="image-caption">Foto 4: de bedrading op het breadboard en op het bord</p>
+
+            <h3>Stap 5 – De knop werkte niet: foutzoeken</h3>
+            <p>Na het uploaden gebeurde er niets als ik op de knop drukte. De Serial Monitor bleef <strong>los –
+                    HIGH</strong> tonen. Dit heb ik gedaan:</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nr</th>
+                            <th>Test</th>
+                            <th>Resultaat</th>
+                            <th>Conclusie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Bedrading gecontroleerd</td>
+                            <td>Leek goed</td>
+                            <td>Nog geen oorzaak</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Knop uit het breadboard gehaald en de twee draadeinden tegen elkaar gehouden</td>
+                            <td>Output veranderde naar <strong>INGEDRUKT – LOW</strong>, en het scherm wisselde</td>
+                            <td>Bedrading naar het bord en de code zijn goed</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Knop terug geplaatst</td>
+                            <td>Werkte nog niet</td>
+                            <td>Probleem zit bij de knop of het breadboard</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Draad van j10 naar j15 verplaatst (diagonaal aansluiten)</td>
+                            <td>Geen verschil</td>
+                            <td>Het zat niet aan de plek van de draad</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Test zonder knop: GP14 in a10 en GND in c10 (zelfde strip)</td>
+                            <td><strong>INGEDRUKT – LOW</strong> (blijvend)</td>
+                            <td>Het breadboard en de draden zijn goed</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>Pootjes van de knop opnieuw en stevig in het breadboard gedrukt</td>
+                            <td>Knop werkt, scherm wisselt van opnemen naar afspelen</td>
+                            <td><span class="ok">Oorzaak gevonden</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Waarom dit werkt of niet</h3>
+            <p>Op het breadboard zijn a10 t/m e10 onderling verbonden, net als f10 t/m j10. De middengleuf scheidt die
+                twee groepen. De knop verbindt de twee groepen alleen als je indrukt. Zitten de pootjes los, dan raken
+                ze het metaal in het breadboard niet en komt er geen verbinding tot stand.</p>
+
+            <pre><code>kolom: 10
+a ●── GP14-draad
+b ·
+c ·
+d ·
+e ◼ knoppootje ┐ strip a–e is verbonden
+──────── middengleuf (geen verbinding) ────────
+f ◼ knoppootje ┐ strip f–j is verbonden
+g ·
+h ·
+i ·
+j ●── GND-draad</code></pre>
+
+            <img class="evidence-image evidence-image-spaced evidence-image-small"
+                src="../assets/images/digital-diary-serial-monitor.png"
+                alt="Serial Monitor met de tekst los – HIGH en INGEDRUKT – LOW" loading="lazy">
+
+            <p class="image-caption">Foto 5: screenshot van de Serial Monitor met "los – HIGH" en "INGEDRUKT – LOW"</p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Code</h2>
+
+            <p><strong>Dagboek-sketch:</strong> <span class="todo">[plak hier je definitieve code]</span></p>
+            <p><strong>Knoptest (voorbeeld zoals ik de knop testte):</strong></p>
+
+            <pre><code>const int BUTTON_PIN = 14;
 
 void setup() {
   Serial.begin(115200);
@@ -286,61 +387,88 @@ void loop() {
   }
   delay(300);
 }</code></pre>
-    <p><span class="todo">[nog aanvullen: vervang dit door de testcode die jij echt gebruikte, als die afwijkt]</span>
-    </p>
 
-    <h2>5. Testresultaat (samenvatting)</h2>
-    <table>
-        <tr>
-            <th>Wat ik testte</th>
-            <th>Verwacht</th>
-            <th>Gemeten</th>
-            <th>Gelukt?</th>
-        </tr>
-        <tr>
-            <td>Scherm en chip werken</td>
-            <td>Scherm en uitvoer in de Arduino IDE</td>
-            <td>Zie stap 1</td>
-            <td>Ja</td>
-        </tr>
-        <tr>
-            <td>Sensoren en batterij</td>
-            <td>Waarden op het scherm</td>
-            <td>ACC, GYR en BAT = 3,36 V</td>
-            <td>Ja, na het aanpassen van het schema</td>
-        </tr>
-        <tr>
-            <td>BOOT-knop wisselt scherm</td>
-            <td>Rood "opnemen" en groen "afspelen"</td>
-            <td>Scherm wisselt</td>
-            <td>Ja</td>
-        </tr>
-        <tr>
-            <td>Externe knop op GP14</td>
-            <td>Scherm wisselt bij indrukken</td>
-            <td>Scherm wisselt, Serial Monitor toont LOW/HIGH</td>
-            <td>Ja, na het herplaatsen van de knop</td>
-        </tr>
-    </table>
+            <p><span class="todo">[nog aanvullen: vervang dit door de testcode die jij echt gebruikte, als die
+                    afwijkt]</span></p>
+        </section>
 
-    <h2>6. Reflectie</h2>
-    <p><strong>Wat ging goed:</strong> ik kon het probleem stap voor stap uitsluiten. Met de test met losse draadeinden
-        bewees ik dat de bedrading en de code goed waren. Daardoor wist ik dat het probleem bij de knop moest zitten.
-    </p>
-    <p><strong>Wat ging fout:</strong> de vier pootjes van de knop zaten niet goed in het breadboard. Daardoor was er
-        geen verbinding. Ik zocht eerst bij de bedrading en de code, terwijl de oorzaak simpel was.</p>
-    <p><strong>Wat ik leerde:</strong></p>
-    <ul>
-        <li>Een Serial Monitor is handig om te zien wat de pin doet (HIGH of LOW).</li>
-        <li>Je kunt een knop vervangen door twee draadeinden die je tegen elkaar houdt. Zo test je of de rest werkt.
-        </li>
-        <li>Een breadboard-strip werkt in groepen: a–e is één groep en f–j is een andere.</li>
-    </ul>
-    <p><strong>Volgende keer:</strong> nadat ik de bedrading heb gecontroleerd, controleer ik <strong>twee keer</strong>
-        of alle onderdelen er echt goed in zitten. Dat bespaart me tijd.</p>
-    <p><strong>Volgende stappen voor het project:</strong> microSD-module testen, opnemen met de INMP441-microfoon en
-        later geluid afspelen met de MAX98357A-versterker.</p>
+        <section class="evidence-section">
+            <h2><span>#</span> Testresultaat (samenvatting)</h2>
 
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Wat ik testte</th>
+                            <th>Verwacht</th>
+                            <th>Gemeten</th>
+                            <th>Gelukt?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Scherm en chip werken</td>
+                            <td>Scherm en uitvoer in de Arduino IDE</td>
+                            <td>Zie stap 1</td>
+                            <td>Ja</td>
+                        </tr>
+                        <tr>
+                            <td>Sensoren en batterij</td>
+                            <td>Waarden op het scherm</td>
+                            <td>ACC, GYR en BAT = 3,36 V</td>
+                            <td>Ja, na het aanpassen van het schema</td>
+                        </tr>
+                        <tr>
+                            <td>BOOT-knop wisselt scherm</td>
+                            <td>Rood "opnemen" en groen "afspelen"</td>
+                            <td>Scherm wisselt</td>
+                            <td>Ja</td>
+                        </tr>
+                        <tr>
+                            <td>Externe knop op GP14</td>
+                            <td>Scherm wisselt bij indrukken</td>
+                            <td>Scherm wisselt, Serial Monitor toont LOW/HIGH</td>
+                            <td>Ja, na het herplaatsen van de knop</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat ging goed</h3>
+            <p>Ik kon het probleem stap voor stap uitsluiten. Met de test met losse draadeinden bewees ik dat de
+                bedrading en de code goed waren. Daardoor wist ik dat het probleem bij de knop moest zitten.</p>
+
+            <h3>Wat ging fout</h3>
+            <p>De vier pootjes van de knop zaten niet goed in het breadboard. Daardoor was er geen verbinding. Ik zocht
+                eerst bij de bedrading en de code, terwijl de oorzaak simpel was.</p>
+
+            <h3>Wat ik leerde</h3>
+            <ul class="content-list">
+                <li>Een Serial Monitor is handig om te zien wat de pin doet (HIGH of LOW).</li>
+                <li>Je kunt een knop vervangen door twee draadeinden die je tegen elkaar houdt. Zo test je of de rest
+                    werkt.</li>
+                <li>Een breadboard-strip werkt in groepen: a–e is één groep en f–j is een andere.</li>
+            </ul>
+
+            <h3>Volgende keer</h3>
+            <p>Nadat ik de bedrading heb gecontroleerd, controleer ik <strong>twee keer</strong> of alle onderdelen er
+                echt goed in zitten. Dat bespaart me tijd.</p>
+
+            <h3>Volgende stappen voor het project</h3>
+            <p>microSD-module testen, opnemen met de INMP441-microfoon en later geluid afspelen met de
+                MAX98357A-versterker.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
 </body>
 
 </html>
