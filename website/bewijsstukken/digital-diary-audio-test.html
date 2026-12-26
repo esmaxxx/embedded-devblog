@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bewijsstuk: Digital Diary – microfoon, versterker en luidspreker</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hoofdnavigatie">
+            <a class="logo" href="../index.html">
+                <span class="logo-icon" aria-hidden="true">▣</span>
+                embedded.devlog
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a class="active" href="../bewijsstukken.html">Bewijsstukken</a></li>
+                <li><a href="../updates.html">Updates</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container page-content evidence-page">
+        <a class="back-link" href="../bewijsstukken.html">
+            ← Terug naar bewijsstukken
+        </a>
+
+        <p class="terminal-path">&gt;_ ~/bewijsstukken/digital-diary-audio-test</p>
+
+        <h1>Digital Diary – <span>microfoon, versterker en luidspreker</span> testen</h1>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Doel</h2>
+
+            <p>Voordat ik de microSD-kaart aansluit, wil ik weten of het geluidsgedeelte van mijn spraakdagboek werkt.
+                In dit bewijsstuk laat ik zien dat:</p>
+
+            <ol class="content-list">
+                <li>de <strong>luidspreker</strong> en de <strong>versterker</strong> (maakt het signaal sterk genoeg
+                    voor geluid) een toon kunnen afspelen;</li>
+                <li>de <strong>microfoon</strong> (INMP441) mijn stem opneemt;</li>
+                <li>ik een opname kan maken met de BOOT-knop op het bord en dat de opname daarna hoorbaar wordt
+                    afgespeeld.</li>
+            </ol>
+
+            <h3>Koppeling met mijn eisen (hoofdstuk 1 van het Digital Diary-document)</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Eis</th>
+                            <th>Wat dit bewijsstuk laat zien</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1. Spraak opnemen</td>
+                            <td>De microfoon neemt mijn stem op. De opname is hier maximaal 4 seconden en staat alleen
+                                in het werkgeheugen. Een opname van 10 seconden volgt later.</td>
+                        </tr>
+                        <tr>
+                            <td>3. Opname afspelen</td>
+                            <td>De laatste opname wordt direct na het loslaten van de knop afgespeeld. Een opname
+                                kiezen uit een lijst is hier nog niet getest.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>Opslaan op een microSD-kaart (eis 2) heb ik hier <strong>niet</strong> getest. Dat volgt in een later
+                bewijsstuk.</p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Onderdelen en instellingen</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Onderdeel</th>
+                            <th>Gebruik</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Waveshare ESP32-S3-LCD-1.28 (rond bord)</td>
+                            <td>Verwerking, BOOT-knop en stroom</td>
+                        </tr>
+                        <tr>
+                            <td>INMP441 (zwart rond microfoonbordje)</td>
+                            <td>Geluid opnemen</td>
+                        </tr>
+                        <tr>
+                            <td>MAX98357A (paarse versterker met groene klem)</td>
+                            <td>Signaal versterken voor de luidspreker</td>
+                        </tr>
+                        <tr>
+                            <td>Kleine luidspreker met rode en zwarte draad</td>
+                            <td>Geluid afspelen</td>
+                        </tr>
+                        <tr>
+                            <td>Jumperdraden (verbindingsdraadjes)</td>
+                            <td>Onderdelen verbinden met het bord</td>
+                        </tr>
+                        <tr>
+                            <td>Mac met Arduino IDE</td>
+                            <td>Programmeren en uploaden</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Instellingen in de Arduino IDE (Tools-menu)</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Instelling</th>
+                            <th>Waarde</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Board</td>
+                            <td>ESP32S3 Dev Module</td>
+                        </tr>
+                        <tr>
+                            <td>USB CDC On Boot (seriële poort via USB)</td>
+                            <td>Enabled</td>
+                        </tr>
+                        <tr>
+                            <td>USB Mode</td>
+                            <td>Hardware CDC and JTAG</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p><span class="todo">[nog aanvullen: controleer of Flash Size, PSRAM en Partition Scheme nog gelijk zijn
+                    aan mijn vorige bewijsstuk]</span></p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Bedrading</h2>
+
+            <p>Ik koos de pinnen met het pinoutschema van Waveshare erbij. De versterker zit op de H1-kant. De
+                microfoon zit op de H2-kant, omdat H1 al vol zat. De pinnen GP6 t/m GP12 gebruikt het bord zelf voor
+                scherm en sensor, dus die liet ik vrij.</p>
+
+            <h3>Versterker (MAX98357A)</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pin op de versterker</th>
+                            <th>Naar het bord</th>
+                            <th>Betekenis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>BCLK</td>
+                            <td>GP14</td>
+                            <td>Kloksignaal voor het geluid</td>
+                        </tr>
+                        <tr>
+                            <td>LRC</td>
+                            <td>GP16</td>
+                            <td>Links/rechts-signaal</td>
+                        </tr>
+                        <tr>
+                            <td>DIN</td>
+                            <td>GP18</td>
+                            <td>Geluidsdata van het bord naar de versterker</td>
+                        </tr>
+                        <tr>
+                            <td>Vin</td>
+                            <td>VSYS (H2 pin 3)</td>
+                            <td>Voeding, 5 V</td>
+                        </tr>
+                        <tr>
+                            <td>GND</td>
+                            <td>GND</td>
+                            <td>Aarde (min)</td>
+                        </tr>
+                        <tr>
+                            <td>SD en GAIN</td>
+                            <td>niet aangesloten</td>
+                            <td>Standaardinstelling gebruikt</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Luidspreker</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Draad</th>
+                            <th>Naar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Rood</td>
+                            <td>+ op de groene klem van de versterker</td>
+                        </tr>
+                        <tr>
+                            <td>Zwart</td>
+                            <td>− op de groene klem van de versterker</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Microfoon (INMP441)</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pin op de microfoon</th>
+                            <th>Naar het bord</th>
+                            <th>Betekenis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SCK</td>
+                            <td>GP2 (H2 pin 14)</td>
+                            <td>Kloksignaal</td>
+                        </tr>
+                        <tr>
+                            <td>WS</td>
+                            <td>GP4 (H2 pin 18)</td>
+                            <td>Links/rechts-signaal</td>
+                        </tr>
+                        <tr>
+                            <td>SD</td>
+                            <td>GP5 (H2 pin 20)</td>
+                            <td>Geluidsdata van de microfoon naar het bord</td>
+                        </tr>
+                        <tr>
+                            <td>VDD</td>
+                            <td>ADC_AVDD (H2 pin 4)</td>
+                            <td>Voeding, 3,3 V</td>
+                        </tr>
+                        <tr>
+                            <td>GND</td>
+                            <td>GND (H2 pin 2)</td>
+                            <td>Aarde (min)</td>
+                        </tr>
+                        <tr>
+                            <td>L/R</td>
+                            <td>GND (H2 pin 1)</td>
+                            <td>Kiest het linkerkanaal</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p><strong>Let op:</strong> de microfoon mag niet op VSYS (5 V). Daarom kreeg de versterker VSYS en de
+                microfoon ADC_AVDD (3,3 V).</p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-audio-bedrading.jpg"
+                alt="Volledige bedrading met bord, microfoon, versterker en luidspreker" loading="lazy">
+
+            <p class="image-caption">Foto 1: volledige bedrading met microfoon, versterker en luidspreker</p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Aanpak en uitvoering</h2>
+
+            <h3>Stap 1 – Luidspreker voorbereiden</h3>
+            <p>De draden van de luidspreker moesten korter en het koper moest zichtbaar zijn. Ik had geen kniptang. Dit
+                heb ik gedaan:</p>
+            <ul class="content-list">
+                <li><strong>Knippen:</strong> ik knipte de draden met een schaar.</li>
+                <li><strong>Blootleggen:</strong> ik schraapte het plastic met een mesje weg, tot ik de koperdraadjes
+                    zag.</li>
+            </ul>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-luidspreker.jpg"
+                alt="Luidspreker met rode en zwarte draad" loading="lazy">
+
+            <p class="image-caption">Foto 2: de luidspreker met de bijgewerkte draden</p>
+
+            <h3>Stap 2 – Draden in de groene klem vastzetten</h3>
+            <p>Bij de versterker paste de draad eerst niet in de groene klem. Het schroefje in de klem was naar beneden
+                gedraaid. Een kleine schroevendraaier had ik niet.</p>
+            <ul class="content-list">
+                <li><strong>Oplossing:</strong> ik draaide het schroefje met de punt van een nagelvijl los, zodat de
+                    draad erin paste.</li>
+                <li><strong>Vastzetten:</strong> daarna draaide ik het schroefje met dezelfde vijl weer vast.</li>
+                <li><strong>Later ontdekt:</strong> de zwarte draad zat eerst niet goed vast. Daardoor kwam er geen
+                    geluid. Na goed vastdraaien en zacht trekken aan de draad zat hij vast.</li>
+            </ul>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-nagelvijl.jpg"
+                alt="Versterker met groene klem en een nagelvijl die ik als schroevendraaier gebruikte" loading="lazy">
+
+            <p class="image-caption">Foto 3: de versterker met de nagelvijl die ik als schroevendraaier gebruikte</p>
+
+            <h3>Stap 3 – Eerste test: een pieptoon</h3>
+            <p>Ik sloot de versterker en luidspreker aan op het bord en liet een pieptoon afspelen. Zodra de zwarte
+                draad goed vastzat, hoorde ik de toon.</p>
+
+            <img class="evidence-image evidence-image-spaced" src="../assets/images/digital-diary-versterker.jpg"
+                alt="Versterker en luidspreker aangesloten op het bord" loading="lazy">
+
+            <p class="image-caption">Foto 4: versterker en luidspreker aangesloten op het bord</p>
+
+            <h3>Stap 4 – Microfoon aansluiten</h3>
+            <p>Op de H1-kant zaten al te veel draden. Ik zocht vrije pinnen op H2 en gebruikte GP2, GP4 en GP5. Daarna
+                kwam er een tweede probleem: ADC_AVDD was al bezet door de voeding van de versterker.</p>
+            <ul class="content-list">
+                <li><strong>Oplossing:</strong> ik verplaatste de voeding van de versterker naar VSYS (5 V).</li>
+                <li><strong>Resultaat:</strong> de microfoon kreeg ADC_AVDD (3,3 V).</li>
+            </ul>
+
+            <h3>Stap 5 – Klap-piep-test</h3>
+            <p>Als test liet ik de luidspreker piepen zodra de microfoon een harde klap hoorde.</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nr</th>
+                            <th>Probleem</th>
+                            <th>Oplossing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>De code gaf een foutmelding, omdat ik maar een deel had geplakt en de code was
+                                afgekapt.</td>
+                            <td>Alles weggehaald (Cmd+A, Backspace) en de volledige code in één keer geplakt.</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>De luidspreker piepte uit zichzelf.</td>
+                            <td>Drempel (de grens waarbij het apparaat piept) hoger gezet en de vaste verschuiving
+                                in het microfoonsignaal eruit gehaald.</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>De Serial Monitor liet mijn eigen tekst niet zien, alleen de opstarttekst.</td>
+                            <td>Nog niet opgelost. Ik had het niet nodig, want ik hoorde of de test werkte. <span
+                                    class="todo">[nog aanvullen: als je dit later oplost, wat de oorzaak was]</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Stap 6 – Opnemen en afspelen</h3>
+            <p>Daarna maakte ik een sketch waarmee ik 4 seconden opneem in het werkgeheugen en daarna afspeel. De eerste
+                versie werkte automatisch met een hoge en een lage piep. Je hoorde je eigen opname terug.</p>
+
+            <h3>Stap 7 – Bediening met de BOOT-knop</h3>
+            <p>Voor de bediening gebruikte ik de BOOT-knop op het bord (GP0). Zo hoefde ik geen extra draden aan te
+                sluiten.</p>
+            <ul class="content-list">
+                <li><strong>Knop ingedrukt houden:</strong> opnemen (maximaal 4 seconden).</li>
+                <li><strong>Knop loslaten:</strong> de opname wordt afgespeeld.</li>
+                <li><strong>Let op:</strong> ik mag de BOOT-knop niet ingedrukt houden tijdens het opstarten of
+                    resetten, want dan gaat het bord in uploadmodus.</li>
+            </ul>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Code</h2>
+
+            <p><strong>Opnemen en afspelen met de BOOT-knop:</strong></p>
+
+            <pre><code>#include &lt;driver/i2s.h&gt;
+
+// Microfoon (H2-kant)
+#define MIC_SCK 2
+#define MIC_WS  4
+#define MIC_SD  5
+// Versterker (H1-kant)
+#define AMP_BCLK 14
+#define AMP_LRC  16
+#define AMP_DIN  18
+
+#define SAMPLERATE 16000
+#define SECONDEN   4
+#define AANTAL     (SAMPLERATE * SECONDEN)
+
+#define KNOP 0                                // BOOT-knop op het bord
+
+int16_t opname[AANTAL];                       // de opname in het geheugen
+int aantalOpgenomen = 0;
+
+void setup() {
+  // Microfoon (ontvangt geluid)
+  i2s_config_t mic = {};
+  mic.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX);
+  mic.sample_rate = SAMPLERATE;
+  mic.bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT;
+  mic.channel_format = I2S_CHANNEL_FMT_ONLY_LEFT;
+  mic.communication_format = I2S_COMM_FORMAT_STAND_I2S;
+  mic.intr_alloc_flags = ESP_INTR_FLAG_LEVEL1;
+  mic.dma_buf_count = 8;
+  mic.dma_buf_len = 64;
+
+  i2s_pin_config_t micPins = {};
+  micPins.mck_io_num = I2S_PIN_NO_CHANGE;
+  micPins.bck_io_num = MIC_SCK;
+  micPins.ws_io_num = MIC_WS;
+  micPins.data_out_num = I2S_PIN_NO_CHANGE;
+  micPins.data_in_num = MIC_SD;
+
+  i2s_driver_install(I2S_NUM_0, &amp;mic, 0, NULL);
+  i2s_set_pin(I2S_NUM_0, &amp;micPins);
+
+  // Versterker (speelt geluid af)
+  i2s_config_t amp = {};
+  amp.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX);
+  amp.sample_rate = SAMPLERATE;
+  amp.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
+  amp.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
+  amp.communication_format = I2S_COMM_FORMAT_STAND_I2S;
+  amp.intr_alloc_flags = ESP_INTR_FLAG_LEVEL1;
+  amp.dma_buf_count = 8;
+  amp.dma_buf_len = 64;
+  amp.tx_desc_auto_clear = true;
+
+  i2s_pin_config_t ampPins = {};
+  ampPins.mck_io_num = I2S_PIN_NO_CHANGE;
+  ampPins.bck_io_num = AMP_BCLK;
+  ampPins.ws_io_num = AMP_LRC;
+  ampPins.data_out_num = AMP_DIN;
+  ampPins.data_in_num = I2S_PIN_NO_CHANGE;
+
+  i2s_driver_install(I2S_NUM_1, &amp;amp, 0, NULL);
+  i2s_set_pin(I2S_NUM_1, &amp;ampPins);
+}
+
+void neemOp() {
+  int32_t in[128];
+  size_t gelezen;
+  int pos = 0;
+
+  // Opnemen zolang de knop ingedrukt is (of tot 4 seconden)
+  while (digitalRead(KNOP) == LOW &amp;&amp; pos &lt; AANTAL) {
+    i2s_read(I2S_NUM_0, in, sizeof(in), &amp;gelezen, portMAX_DELAY);
+    int n = gelezen / 4;
+    for (int i = 0; i &lt; n &amp;&amp; pos &lt; AANTAL; i++) {
+      int32_t v = in[i] &gt;&gt; 14;
+      if (v &gt; 32767) v = 32767;
+      if (v &lt; -32767) v = -32767;
+      opname[pos++] = (int16_t)v;
+    }
+  }
+  aantalOpgenomen = pos;
+
+  // Vaste verschuiving uit de opname halen
+  if (pos &gt; 0) {
+    long som = 0;
+    for (int i = 0; i &lt; pos; i++) som += opname[i];
+    int32_t gem = som / pos;
+    for (int i = 0; i &lt; pos; i++) {
+      int32_t v = opname[i] - gem;
+      if (v &gt; 32767) v = 32767;
+      if (v &lt; -32767) v = -32767;
+      opname[i] = (int16_t)v;
+    }
+  }
+}
+
+void speelAf() {
+  int16_t stereo[128];
+  size_t geschreven;
+  for (int pos = 0; pos &lt; aantalOpgenomen; pos += 64) {
+    for (int i = 0; i &lt; 64; i++) {
+      int idx = pos + i;
+      int16_t s = (idx &lt; aantalOpgenomen) ? opname[idx] : 0;
+      stereo[2 * i] = s;
+      stereo[2 * i + 1] = s;
+    }
+    i2s_write(I2S_NUM_1, stereo, sizeof(stereo), &amp;geschreven, portMAX_DELAY);
+  }
+}
+
+void loop() {
+  static bool klaar = false;
+  if (!klaar) {
+    pinMode(KNOP, INPUT_PULLUP);
+    klaar = true;
+  }
+
+  if (digitalRead(KNOP) == LOW) {             // knop ingedrukt
+    delay(30);
+    neemOp();                                 // opnemen tot ik loslaat
+    if (aantalOpgenomen &gt; 2000) {             // minstens ongeveer 0,1 seconde
+      delay(300);
+      speelAf();
+    }
+  }
+}</code></pre>
+
+            <p><span class="todo">[nog aanvullen: controleer of dit dezelfde code is als de versie die ik echt heb
+                    gebruikt]</span></p>
+        </section>
+
+        <section class="evidence-section">
+            <h2><span>#</span> Testresultaat (samenvatting)</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Wat ik testte</th>
+                            <th>Verwacht</th>
+                            <th>Gemeten</th>
+                            <th>Gelukt?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Versterker en luidspreker</td>
+                            <td>Je hoort een pieptoon</td>
+                            <td>Toon hoorbaar</td>
+                            <td>Ja, nadat de zwarte draad goed vastzat</td>
+                        </tr>
+                        <tr>
+                            <td>Microfoon met klap-piep-test</td>
+                            <td>Piep bij een harde klap, stilte in rust</td>
+                            <td>Piept bij een klap</td>
+                            <td>Ja, na het aanpassen van de drempel</td>
+                        </tr>
+                        <tr>
+                            <td>Opnemen en afspelen (4 seconden)</td>
+                            <td>Ik hoor mijn eigen opname terug</td>
+                            <td>Opname hoorbaar</td>
+                            <td>Ja</td>
+                        </tr>
+                        <tr>
+                            <td>Bediening met BOOT-knop</td>
+                            <td>Ingedrukt opnemen, loslaten afspelen</td>
+                            <td>Opname wordt afgespeeld na loslaten</td>
+                            <td>Ja</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="evidence-section reflection">
+            <h2><span>#</span> Reflectie</h2>
+
+            <h3>Wat ging goed</h3>
+            <p>Ik testte elk onderdeel eerst los: eerst de luidspreker met de versterker, daarna de microfoon en
+                daarna alles samen. Daardoor wist ik bij elk probleem waar ik moest zoeken. Ook met weinig gereedschap
+                vond ik oplossingen, zoals de nagelvijl als schroevendraaier. Ik leer op deze manier ook telkens nieuwe
+                componenten en de werking hiervan.</p>
+
+            <h3>Wat ging fout</h3>
+            <p>De zwarte draad zat niet goed in de groene klem, waardoor ik eerst geen geluid hoorde. Daarnaast was H1
+                al vol voordat ik de microfoon
+                aansloot. Ik had dat eerder kunnen zien met het pinoutschema.</p>
+
+            <h3>Wat ik leerde</h3>
+            <ul class="content-list">
+                <li>Een klem met een schroefje werkt pas goed als de draad er echt stevig in zit. Trek er zacht aan om
+                    dat te controleren.</li>
+                <li>Een pin kan maar één taak hebben. Daarom kijk ik eerst in het pinoutschema welke pinnen vrij zijn.
+                </li>
+                <li>De microfoon werkt op 3,3 V en de versterker kan 5 V aan. Een verkeerde voeding kan een onderdeel
+                    kapotmaken.</li>
+                <li>Plak code altijd helemaal en controleer of de laatste <code>}</code> erbij staat.</li>
+            </ul>
+
+            <h3>Volgende keer</h3>
+            <p>Ik zorg vooraf voor het juiste gereedschap (kleine schroevendraaier, kniptang en striptang) en schrijf
+                mijn pinnen op voordat ik draden aansluit.</p>
+
+            <h3>Volgende stappen voor het project</h3>
+            <p>microSD-module testen, een opname op de kaart opslaan en daarna alles combineren met het scherm en een
+                externe knop.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            // embedded systems portfolio
+        </div>
+    </footer>
+</body>
+
+</html>
